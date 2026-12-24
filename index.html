@@ -1,0 +1,1595 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Архив отчётов · Администрация</title>
+<style>
+  :root{
+    --bg:#020617;--panel:rgba(10,20,38,.74);--border:rgba(190,220,255,.10);--border-2:rgba(190,220,255,.18);
+    --text:#f2f8ff;--muted:#8ea9c7;--accent:#22d3ee;--accent-2:#60a5fa;--radius:22px;--ease:cubic-bezier(.22,1,.36,1);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',Roboto,'Inter',Arial,sans-serif;
+    font-size:15px;line-height:1.5;min-height:100vh;display:flex;flex-direction:column;
+    -webkit-font-smoothing:antialiased;overflow-x:hidden;position:relative;
+  }
+  body::before{
+    content:'';position:fixed;inset:-25%;z-index:-2;pointer-events:none;
+    background:
+      radial-gradient(circle at 18% 12%, rgba(34,211,238,.18), transparent 42%),
+      radial-gradient(circle at 82% 8%, rgba(96,165,250,.15), transparent 40%),
+      radial-gradient(circle at 55% 92%, rgba(59,130,246,.10), transparent 46%);
+    animation:aurora 20s ease-in-out infinite alternate;
+  }
+  body::after{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 50% 0%, rgba(255,255,255,.035), transparent 60%)}
+  @keyframes aurora{from{transform:translate3d(-2%,-1%,0) scale(1)}to{transform:translate3d(2%,1.5%,0) scale(1.07)}}
+  ::selection{background:rgba(34,211,238,.35);color:#fff}
+  ::-webkit-scrollbar{width:9px}
+  ::-webkit-scrollbar-track{background:transparent}
+  ::-webkit-scrollbar-thumb{background:rgba(34,211,238,.35);border-radius:999px;border:2px solid transparent;background-clip:padding-box}
+
+  .wrap{max-width:1140px;margin:0 auto;padding:0 22px}
+
+  .topbar{position:sticky;top:0;z-index:50;background:rgba(3,7,18,.72);-webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%);border-bottom:1px solid var(--border);box-shadow:0 8px 40px rgba(0,0,0,.45)}
+  .topbar-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:13px}
+  .brand-logo{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,#0b203c,#123b6e 55%,#1d5fa8);color:#e6f6ff;border:1px solid rgba(96,165,250,.35);box-shadow:0 8px 26px rgba(14,52,102,.55), inset 0 1px 0 rgba(255,255,255,.22);transition:transform .5s var(--ease), box-shadow .5s var(--ease);padding:9px}
+  .brand-logo svg{width:100%;height:100%;display:block}
+  .brand:hover .brand-logo{transform:rotate(-5deg) scale(1.05);box-shadow:0 10px 34px rgba(34,211,238,.38), inset 0 1px 0 rgba(255,255,255,.3)}
+  .brand-text h1{margin:0;font-size:18px;font-weight:750;letter-spacing:.2px}
+  .brand-text p{margin:0;font-size:12px;color:var(--muted)}
+  .topbar-right{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .stats{display:flex;gap:8px;flex-wrap:wrap}
+  .stat{font-size:12.5px;color:var(--muted);background:rgba(255,255,255,.045);border:1px solid var(--border);padding:7px 13px;border-radius:999px;white-space:nowrap;transition:.25s var(--ease)}
+  .stat:hover{border-color:rgba(34,211,238,.4);color:var(--text)}
+  .stat b{color:var(--text)}
+  .help-btn{display:inline-flex;align-items:center;gap:7px;padding:9px 15px;border-radius:999px;border:1px solid var(--border);background:rgba(255,255,255,.055);color:var(--text);cursor:pointer;font-size:13.5px;font-family:inherit;font-weight:650;transition:.24s var(--ease)}
+  .help-btn:hover{border-color:rgba(34,211,238,.5);background:rgba(34,211,238,.12);transform:translateY(-1px)}
+  .help-btn:active{transform:scale(.96)}
+  .help-btn svg{width:16px;height:16px;flex-shrink:0}
+  .help-btn[hidden]{display:none}
+  .add-btn{padding:10px 18px;border-radius:999px;border:none;cursor:pointer;background:linear-gradient(135deg,#22d3ee,#60a5fa);color:#fff;font-weight:650;font-size:13.5px;font-family:inherit;box-shadow:0 8px 26px rgba(34,211,238,.38), inset 0 1px 0 rgba(255,255,255,.35);transition:transform .22s var(--ease), filter .22s, box-shadow .22s}
+  .add-btn:hover{filter:brightness(1.08);transform:translateY(-1px)}
+  .add-btn:active{transform:scale(.96)}
+  .add-btn[hidden]{display:none}
+  .auth-btn{display:inline-flex;align-items:center;gap:7px;padding:9px 15px;border-radius:999px;border:1px solid rgba(34,211,238,.45);background:rgba(34,211,238,.12);color:#cff3ff;cursor:pointer;font-size:13.5px;font-family:inherit;font-weight:650;transition:.24s var(--ease)}
+  .auth-btn:hover{background:rgba(34,211,238,.2);border-color:rgba(34,211,238,.7)}
+  .auth-btn:active{transform:scale(.96)}
+  .auth-btn svg{width:16px;height:16px;flex-shrink:0}
+
+  .toolbar{margin:28px 0 18px;display:flex;flex-direction:column;gap:12px}
+  .search{position:relative;display:flex;align-items:center}
+  .search svg{position:absolute;left:16px;width:18px;height:18px;stroke:var(--muted);pointer-events:none}
+  .search:focus-within svg{stroke:var(--accent-2)}
+  .search input{width:100%;padding:15px 48px 15px 44px;background:var(--panel);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border:1px solid var(--border);border-radius:16px;color:var(--text);font-size:15px;outline:none;transition:.3s var(--ease);box-shadow:0 10px 30px rgba(0,0,0,.25)}
+  .search input:focus{border-color:rgba(34,211,238,.55);box-shadow:0 0 0 4px rgba(34,211,238,.13)}
+  .search input::placeholder{color:#5b7088}
+  .clear{position:absolute;right:11px;width:30px;height:30px;border-radius:10px;border:none;background:rgba(255,255,255,.07);color:var(--muted);cursor:pointer;display:grid;place-items:center;font-size:13px;transition:.22s var(--ease)}
+  .clear:hover{color:#fff;background:rgba(34,211,238,.25)}
+
+  .catalog-sort-bar{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .sort-label{font-size:12px;color:var(--muted);margin-right:2px}
+  .sort-chip{padding:6px 13px;border-radius:999px;border:1px solid var(--border);background:rgba(255,255,255,.035);color:var(--muted);font-size:12px;cursor:pointer;font-family:inherit;transition:.25s var(--ease)}
+  .sort-chip:hover{color:var(--text);border-color:var(--border-2);background:rgba(255,255,255,.07)}
+  .sort-chip.active{background:rgba(34,211,238,.16);border-color:rgba(34,211,238,.6);color:#9ee7f5}
+
+  #catalogView:not([hidden]), #profileView:not([hidden]){animation:viewIn .48s var(--ease) both}
+  @keyframes viewIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:15px;padding-bottom:44px}
+  .card{background:rgba(10,20,38,.9);border:1px solid var(--border);border-radius:var(--radius);padding:17px;cursor:pointer;transition:transform .35s var(--ease), border-color .35s, box-shadow .35s;box-shadow:0 10px 30px rgba(0,0,0,.22)}
+  .card:hover{transform:translateY(-4px);border-color:rgba(34,211,238,.42);box-shadow:0 22px 46px rgba(0,0,0,.48)}
+  .card:active{transform:translateY(-1px)}
+  .card-top{display:flex;align-items:center;gap:13px;margin-bottom:12px}
+  .avatar{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;font-weight:750;font-size:16px;color:#fff;flex-shrink:0;letter-spacing:.4px;box-shadow:0 6px 18px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.28);transition:transform .4s var(--ease)}
+  .card:hover .avatar{transform:scale(1.05)}
+  .card-titles{min-width:0;flex:1}
+  .card-nick{font-weight:700;font-size:16px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .card-steam-plain{margin-top:3px;font-size:11px;color:#6f839b;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .card-rank-line{margin-top:7px}
+  .card-foot{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);padding-top:12px;border-top:1px solid var(--border);flex-wrap:wrap}
+  .card-old{margin-top:8px;font-size:12px;color:#6f839b}
+  .card-old b{color:#b9d4ec;font-weight:600}
+  .rank-badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.25px;border:1px solid;white-space:nowrap}
+
+  .empty{text-align:center;padding:74px 20px;color:var(--muted)}
+  .empty-icon{font-size:40px;margin-bottom:10px;opacity:.7;color:var(--accent-2)}
+  .empty p{margin:0 0 4px;color:var(--text);font-size:16px;font-weight:650}
+  .empty span{font-size:13.5px}
+
+  .back{margin:24px 0 18px;padding:9px 16px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid var(--border);color:var(--muted);font-size:13.5px;cursor:pointer;font-family:inherit;transition:.25s var(--ease)}
+  .back:hover{color:#fff;border-color:rgba(34,211,238,.45);background:rgba(34,211,238,.12)}
+
+  .profile-head{display:flex;gap:20px;align-items:center;flex-wrap:wrap;background:rgba(10,20,38,.9);border:1px solid var(--border);border-radius:26px;padding:24px;margin-bottom:30px;box-shadow:0 18px 44px rgba(0,0,0,.3);position:relative;overflow:hidden}
+  .profile-head::before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(500px 180px at 12% 0%, rgba(34,211,238,.13), transparent 70%)}
+  .profile-avatar{width:78px;height:78px;border-radius:22px;display:grid;place-items:center;font-size:26px;font-weight:750;color:#fff;flex-shrink:0;letter-spacing:1px;box-shadow:0 12px 30px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.3);position:relative;z-index:1}
+  .profile-info{min-width:0;position:relative;z-index:1}
+  .profile-head h2{margin:0 0 10px;font-size:25px;font-weight:750}
+  .steam-copy-row{display:inline-flex;align-items:center;gap:10px;padding:7px 8px 7px 13px;border-radius:999px;background:rgba(255,255,255,.055);border:1px solid var(--border);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;color:#c9d9ea;cursor:pointer;user-select:none;transition:.3s var(--ease);margin-bottom:11px;max-width:100%}
+  .steam-copy-row:hover{border-color:rgba(34,211,238,.55);background:rgba(34,211,238,.10);color:#fff}
+  .steam-copy-row .steam-text{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .copy-icon{width:28px;height:28px;border-radius:999px;flex-shrink:0;display:grid;place-items:center;background:rgba(255,255,255,.07);color:#d9e8f7}
+  .copy-icon svg{width:15px;height:15px}
+  .steam-copy-row:hover .copy-icon{background:linear-gradient(135deg,#22d3ee,#60a5fa);color:#fff}
+  .copy-icon.copied{background:linear-gradient(135deg,#22d3ee,#bae6fd);color:#fff}
+
+  .profile-sub{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+  .profile-meta{font-size:13px;color:var(--muted)}
+  .profile-meta b{color:var(--text)}
+
+  .section-title{font-size:12px;text-transform:uppercase;letter-spacing:1.3px;color:var(--muted);font-weight:750;margin:0 0 14px}
+  .history-block{margin-bottom:32px}
+  .timeline{position:relative;padding-left:24px;margin-bottom:10px}
+  .timeline::before{content:'';position:absolute;left:5px;top:8px;bottom:8px;width:2px;background:linear-gradient(180deg,rgba(34,211,238,.55),rgba(255,255,255,.08));border-radius:2px}
+  .tl-item{position:relative;padding-bottom:17px}
+  .tl-item:last-child{padding-bottom:0}
+  .tl-item::before{content:'';position:absolute;left:-22px;top:6px;width:11px;height:11px;border-radius:50%;background:linear-gradient(135deg,#22d3ee,#bae6fd);box-shadow:0 0 0 3px var(--bg), 0 0 14px rgba(34,211,238,.55)}
+  .tl-date{font-size:12px;color:var(--muted);margin-bottom:3px}
+  .tl-body{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .tl-nick{font-weight:700;color:#fff}
+  .tl-changes{font-size:12.5px;color:#8296ad;margin-top:4px}
+  .history-toggle{display:inline-block;padding:5px 0;background:none;border:none;color:var(--accent-2);font-size:12.5px;font-family:inherit;cursor:pointer}
+  .history-toggle:hover{color:#d6f4ff;text-decoration:underline}
+
+  .section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+  .section-head .section-title{margin:0}
+  .sort-bar{display:flex;align-items:center;gap:6px}
+  .sort-btn{padding:5px 12px;border-radius:999px;border:1px solid var(--border);background:rgba(255,255,255,.035);color:var(--muted);font-size:12px;cursor:pointer;font-family:inherit;transition:.25s var(--ease)}
+  .sort-btn:hover{color:var(--text);border-color:var(--border-2)}
+  .sort-btn.active{background:rgba(34,211,238,.16);border-color:rgba(34,211,238,.6);color:#9ee7f5}
+
+  .reports{padding-bottom:54px}
+  .report{background:rgba(10,20,38,.86);border:1px solid var(--border);border-radius:14px;padding:11px 15px;margin-bottom:9px;transition:border-color .3s, transform .3s var(--ease)}
+  .report:hover{border-color:rgba(190,220,255,.17);transform:translateY(-1px)}
+  .report.is-latest{border-color:rgba(34,211,238,.42);box-shadow:inset 0 0 0 1px rgba(34,211,238,.08)}
+  .report-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px;font-size:12px}
+  .report-date{color:var(--muted)}
+  .report-head-right{margin-left:auto;display:flex;align-items:center;gap:6px}
+  .report-delete{background:none;border:none;color:var(--muted);cursor:pointer;padding:4px 6px;border-radius:8px;transition:.22s var(--ease);display:grid;place-items:center;line-height:1}
+  .report-delete svg{width:15px;height:15px}
+  .report-delete:hover{color:#7dd3fc;background:rgba(34,211,238,.14);transform:scale(1.08)}
+  .report-identity{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:4px}
+  .report-nick{font-weight:700;font-size:14px;color:#fff}
+  .changed-tag{font-size:10px;color:#bae6fd;background:rgba(34,211,238,.12);border:1px solid rgba(34,211,238,.35);padding:2px 8px;border-radius:999px;font-weight:650}
+  .report-row{padding:6px 0;border-top:1px solid var(--border);font-size:13px;line-height:1.55;word-break:break-word}
+  .row-label{color:#7f93ab;font-weight:700;margin-right:6px}
+  .row-val{color:#d5e3f2;white-space:pre-wrap}
+  .row-val.empty{color:#7488a0;font-style:italic}
+  .row-val b{color:#fff}
+  .row-val i{color:#e3eefb}
+  .row-val s{color:#8296ad}
+  .row-val code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;background:rgba(255,255,255,.07);padding:1px 6px;border-radius:5px;color:#f0f7ff}
+  .spoiler{background:rgba(34,211,238,.22);color:transparent;border-radius:5px;padding:0 4px;cursor:pointer;transition:.22s}
+  .spoiler:hover{background:rgba(34,211,238,.08);color:inherit}
+
+  .modal-overlay{position:fixed;inset:0;z-index:100;background:rgba(2,6,23,.74);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);display:flex;align-items:flex-start;justify-content:center;padding:42px 20px;overflow-y:auto}
+  .modal-overlay[hidden]{display:none}
+  .modal-overlay.secondary{z-index:150}
+  .modal{background:rgba(8,18,34,.94);-webkit-backdrop-filter:blur(30px);backdrop-filter:blur(30px);border:1px solid rgba(190,220,255,.13);border-radius:26px;width:100%;max-width:730px;box-shadow:0 40px 100px rgba(0,0,0,.65), 0 0 0 1px rgba(34,211,238,.08)}
+  .modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:19px 24px;border-bottom:1px solid var(--border)}
+  .modal-head h3{margin:0;font-size:18px;font-weight:750}
+  .modal-close{width:34px;height:34px;border-radius:999px;border:none;cursor:pointer;background:rgba(255,255,255,.07);color:var(--muted);font-size:14px;display:grid;place-items:center;font-family:inherit}
+  .modal-close:hover{color:#fff;background:rgba(34,211,238,.25);transform:rotate(90deg)}
+  .modal-body{padding:22px 24px}
+  .modal-label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:9px;font-weight:650}
+  #reportText{width:100%;padding:13px 15px;border-radius:14px;background:rgba(255,255,255,.045);border:1px solid var(--border);color:var(--text);font-size:13.5px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;resize:vertical;min-height:185px;outline:none;line-height:1.6}
+  #reportText:focus{border-color:rgba(34,211,238,.55);box-shadow:0 0 0 4px rgba(34,211,238,.12)}
+  .modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+  .btn-secondary{padding:10px 18px;border-radius:999px;border:1px solid var(--border);background:rgba(255,255,255,.055);color:var(--text);cursor:pointer;font-size:13.5px;font-family:inherit;font-weight:650}
+  .btn-secondary:hover{border-color:var(--border-2);background:rgba(255,255,255,.1)}
+  .btn-primary{padding:10px 20px;border-radius:999px;border:none;cursor:pointer;background:linear-gradient(135deg,#22d3ee,#60a5fa);color:#fff;font-size:13.5px;font-family:inherit;font-weight:700;box-shadow:0 8px 24px rgba(34,211,238,.38)}
+  .btn-primary:hover{filter:brightness(1.08)}
+  .btn-primary:disabled{opacity:.45;cursor:not-allowed}
+  .btn-danger{padding:10px 20px;border-radius:999px;border:none;cursor:pointer;background:linear-gradient(135deg,#f87171,#ef4444);color:#fff;font-size:13.5px;font-family:inherit;font-weight:700;box-shadow:0 8px 24px rgba(239,68,68,.35)}
+
+  #parseResult{margin-top:20px;padding-top:20px;border-top:1px solid var(--border)}
+  .preview-head{font-size:12.5px;color:var(--muted);margin-bottom:15px;display:flex;align-items:center;gap:9px}
+  .preview-head::before{content:'✓';display:grid;place-items:center;width:19px;height:19px;border-radius:50%;background:rgba(34,211,238,.2);color:#7dd3fc;font-size:11px;font-weight:800}
+  .preview-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .preview-field{display:flex;flex-direction:column;gap:5px}
+  .preview-field.full{grid-column:1/-1}
+  .preview-field label{font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.6px}
+  .preview-field input, .preview-field textarea{padding:10px 12px;border-radius:11px;background:rgba(255,255,255,.045);border:1px solid var(--border);color:var(--text);font-size:13.5px;font-family:inherit;outline:none}
+  .preview-field textarea{resize:vertical;min-height:58px;line-height:1.5}
+  .parse-error{margin-top:14px;padding:12px 15px;border-radius:12px;background:rgba(248,113,113,.10);border:1px solid rgba(248,113,113,.35);color:#fca5a5;font-size:13px;line-height:1.55}
+  .parse-error b{color:#fecaca}
+
+  .date-modal{max-width:430px}
+  .date-modal .modal-body{padding:24px}
+  .date-modal p{margin:0 0 16px;font-size:13.5px;color:var(--muted);line-height:1.6}
+  .date-modal input[type="date"]{width:100%;padding:13px 15px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid var(--border);color:var(--text);font-size:14.5px;font-family:inherit;outline:none;color-scheme:dark}
+
+  .login-modal{max-width:470px}
+  .login-modal .login-info{margin-bottom:16px;padding:12px 14px;border-radius:12px;background:rgba(34,211,238,.07);border:1px solid rgba(34,211,238,.22);font-size:13px;color:#cfe9f7;line-height:1.55}
+  .login-modal .login-info b{color:#fff}
+  .login-modal .login-info ul{margin:6px 0 6px 18px;padding:0}
+  .login-modal input[type="text"], .login-modal input[type="password"]{width:100%;padding:13px 15px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid var(--border);color:var(--text);font-size:14.5px;font-family:inherit;outline:none}
+  .login-modal input[type="text"]{margin-bottom:10px}
+
+  .roster-modal{max-width:560px}
+  .roster-list{display:flex;flex-direction:column;gap:8px;margin-bottom:16px;max-height:260px;overflow-y:auto;padding-right:4px}
+  .roster-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.045);border:1px solid var(--border)}
+  .roster-item-info{display:flex;flex-direction:column;min-width:0}
+  .roster-item-info b{font-size:13.5px;color:#fff}
+  .roster-item-info span{font-size:11.5px;color:var(--muted);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .roster-remove{background:none;border:none;color:var(--muted);cursor:pointer;padding:5px;border-radius:8px;display:grid;place-items:center;flex-shrink:0}
+  .roster-remove svg{width:16px;height:16px}
+  .roster-remove:hover{color:#7dd3fc;background:rgba(34,211,238,.14)}
+  .roster-add h4{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted)}
+  .roster-add-row{display:flex;gap:8px;flex-wrap:wrap}
+  .roster-add-row input{flex:1;min-width:160px;padding:10px 12px;border-radius:11px;background:rgba(255,255,255,.045);border:1px solid var(--border);color:var(--text);font-size:13px;font-family:inherit;outline:none}
+  .roster-empty{font-size:13px;color:var(--muted);padding:10px 0}
+
+  .help-modal{max-width:640px}
+  .help-content{max-height:68vh;overflow-y:auto;padding-right:6px}
+  .help-content h4{margin:18px 0 6px;font-size:13px;color:#fff;font-weight:750}
+  .help-content h4:first-child{margin-top:0}
+  .help-content p{margin:0 0 8px;font-size:13px;color:#c3d4e8;line-height:1.6}
+  .help-content code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;background:rgba(255,255,255,.07);padding:1px 6px;border-radius:5px;color:#f0f7ff}
+
+  main{flex:1 0 auto}
+  .site-footer{padding:26px 0 34px;text-align:center;font-size:12px;color:var(--muted);opacity:.72;letter-spacing:.2px;position:relative;z-index:1}
+
+  .toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(20px);padding:13px 22px;border-radius:999px;background:rgba(8,18,34,.94);border:1px solid rgba(34,211,238,.35);color:#fff;font-size:13.5px;opacity:0;transition:all .35s var(--ease);z-index:300;pointer-events:none}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .toast.err{border-color:rgba(248,113,113,.6);color:#fecaca;background:rgba(40,14,22,.94)}
+
+  @media (max-width:640px){
+    .wrap{padding:0 16px}
+    .profile-head{padding:19px}
+    .profile-avatar{width:62px;height:62px;font-size:21px;border-radius:18px}
+    .profile-head h2{font-size:21px}
+    .preview-grid{grid-template-columns:1fr}
+    .modal-overlay{padding:18px 10px}
+    .modal-body{padding:17px}
+    .topbar-right{width:100%;justify-content:space-between}
+    .grid{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="5" y="4" width="14" height="17" rx="2.5"></rect>
+          <path d="M9 4V3h6v1"></path>
+          <path d="M8.5 9h7"></path>
+          <path d="M8.5 13h7"></path>
+          <path d="M8.5 17h4.5"></path>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1>Архив отчётов</h1>
+        <p>Отчёты на администрацию</p>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="stats" id="topStats"></div>
+      <button class="help-btn" id="rosterBtn" type="button" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+        Состав
+      </button>
+      <button class="help-btn" id="helpBtn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M9.5 9.2a2.6 2.6 0 1 1 4.2 2.1c-.8.6-1.7 1.1-1.7 2.2"></path><circle cx="12" cy="17" r=".8" fill="currentColor" stroke="none"></circle></svg>
+        Справка
+      </button>
+      <button class="add-btn" id="addBtn" type="button" hidden>+ Добавить отчёт</button>
+      <button class="auth-btn" id="authBtn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+        <span id="authBtnText">Вход</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="catalogView">
+    <div class="toolbar">
+      <div class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+        <input id="searchInput" type="text" placeholder="Поиск: ник, STEAMID или ранг…" autocomplete="off" />
+        <button id="clearSearch" class="clear" hidden aria-label="Очистить">✕</button>
+      </div>
+      <div class="catalog-sort-bar" id="catalogSortBar">
+        <span class="sort-label">Сортировка:</span>
+        <button class="sort-chip" data-catalog-sort="rank">По рангу</button>
+        <button class="sort-chip" data-catalog-sort="nick">По нику</button>
+        <button class="sort-chip" data-catalog-sort="date">По дате отчёта</button>
+        <button class="sort-chip" data-catalog-sort="noreports">Без отчётов</button>
+      </div>
+    </div>
+    <div class="grid" id="grid"></div>
+    <div class="empty" id="empty" hidden>
+      <div class="empty-icon">✦</div>
+      <p id="emptyTitle">Ничего не найдено</p>
+      <span id="emptySub">Попробуйте изменить запрос</span>
+    </div>
+  </section>
+
+  <section id="profileView" hidden>
+    <button class="back" id="backBtn">← К каталогу</button>
+    <div id="profile"></div>
+  </section>
+</main>
+
+<footer class="site-footer">Обычный ДаркРП #2</footer>
+
+<div class="modal-overlay" id="modalOverlay" hidden>
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <h3>Добавить отчёт</h3>
+      <button class="modal-close" id="modalClose" aria-label="Закрыть">✕</button>
+    </div>
+    <div class="modal-body">
+      <label class="modal-label" for="reportText">Текст отчёта из Discord — вставьте сюда</label>
+      <textarea id="reportText" rows="10" placeholder="Пример:
+1. Ник: **123**
+2. STEAMID: STEAM_0:1:11111111
+3. Ранг: Moderator
+4. Время слежки: 12.12.2024 14:00 - 15:00
+5. Нарушения: —
+6. Сомнительные действия: ||обсуждал игрока в лс||"></textarea>
+      <div class="modal-actions">
+        <button class="btn-secondary" id="parseBtn">Распарсить</button>
+      </div>
+      <div id="parseResult" hidden>
+        <div class="preview-head">Отчёт распознан — проверьте и при необходимости исправьте</div>
+        <div class="preview-grid">
+          <div class="preview-field"><label>Никнейм</label><input id="pf-nick" type="text" /></div>
+          <div class="preview-field"><label>STEAMID</label><input id="pf-steam" type="text" /></div>
+          <div class="preview-field"><label>Ранг</label><input id="pf-rank" type="text" /></div>
+          <div class="preview-field"><label>Время с</label><input id="pf-from" type="text" /></div>
+          <div class="preview-field"><label>Время до</label><input id="pf-to" type="text" /></div>
+          <div class="preview-field"><label>Дата (из текста)</label><input id="pf-date" type="text" /></div>
+          <div class="preview-field full"><label>Нарушение правил сервера / устава</label><textarea id="pf-viol" rows="2"></textarea></div>
+          <div class="preview-field full"><label>Сомнительные действия</label><textarea id="pf-susp" rows="2"></textarea></div>
+        </div>
+        <div id="parseError" class="parse-error" hidden></div>
+        <div class="modal-actions">
+          <button class="btn-primary" id="saveBtn">Сохранить отчёт</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay secondary" id="dateModal" hidden>
+  <div class="modal date-modal" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <h3>Дата слежки</h3>
+      <button class="modal-close" id="dateModalClose" aria-label="Закрыть">✕</button>
+    </div>
+    <div class="modal-body">
+      <p>Укажите дату слежки. По умолчанию — из текста отчёта или сегодняшняя.</p>
+      <input type="date" id="dateInput" />
+      <div class="modal-actions">
+        <button class="btn-secondary" id="dateCancel">Отмена</button>
+        <button class="btn-primary" id="dateConfirm">Сохранить</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay secondary" id="helpModal" hidden>
+  <div class="modal help-modal" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <h3>Справка</h3>
+      <button class="modal-close" id="helpModalClose" aria-label="Закрыть">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="help-content">
+        <h4>1. Поиск и сортировка</h4>
+        <p>Ищите по нику, STEAMID или рангу. Кнопки сортировки меняют порядок карточек. «Без отчётов» — только те, у кого нет отчётов.</p>
+        <h4>2. Профиль</h4>
+        <p>Нажмите на карточку — откроется профиль. «← К каталогу» или Esc — назад.</p>
+        <h4>3. STEAMID</h4>
+        <p>Клик по строке STEAMID в профиле — копирует в буфер обмена.</p>
+        <h4>4. История</h4>
+        <p>В профиле — смены ника и ранга по датам. Кнопка «Показать полную историю» — если записей больше двух.</p>
+        <h4>5. Отчёты</h4>
+        <p>Сортировка «Новые» / «Старые». Спойлеры <code>||...||</code> раскрываются кликом. Корзина удаляет отчёт.</p>
+        <h4>6. Добавление</h4>
+        <p>Кнопка «+ Добавить отчёт» видна после входа. Вставьте текст из Discord → «Распарсить» → проверьте → «Сохранить отчёт» → выберите дату.</p>
+        <h4>7. Состав</h4>
+        <p>Кнопка «Состав» видна после входа. Ник в составе автоматически обновляется из самого свежего отчёта.</p>
+        <h4>8. Вход</h4>
+        <p>Нужен для редактирования состава и добавления отчётов. Доступ сохраняется до выхода.</p>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-primary" id="helpOk">Понятно</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay secondary" id="rosterModal" hidden>
+  <div class="modal date-modal roster-modal" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <h3>Состав администраторов</h3>
+      <button class="modal-close" id="rosterModalClose" aria-label="Закрыть">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="roster-list" id="rosterList"></div>
+      <div class="roster-add" id="rosterAddBlock">
+        <h4>Добавить администратора</h4>
+        <div class="roster-add-row">
+          <input id="rosterNick" type="text" placeholder="Ник" autocomplete="off" />
+          <input id="rosterSteam" type="text" placeholder="STEAM_0:1:12345678" autocomplete="off" />
+        </div>
+        <div id="rosterError" class="parse-error" hidden></div>
+        <div class="modal-actions">
+          <button class="btn-secondary" id="rosterCancel">Закрыть</button>
+          <button class="btn-primary" id="rosterAddBtn">Добавить</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay secondary" id="loginModal" hidden>
+  <div class="modal date-modal login-modal" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <h3>Вход в аккаунт</h3>
+      <button class="modal-close" id="loginModalClose" aria-label="Закрыть">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="login-info">
+        <b>Для чего нужен вход:</b>
+        <ul>
+          <li>редактирование состава;</li>
+          <li>добавление отчётов.</li>
+        </ul>
+        Просмотр доступен без входа. После входа доступ сохраняется до выхода.
+      </div>
+      <input type="text" id="loginUser" placeholder="Логин" autocomplete="username" />
+      <input type="password" id="loginPass" placeholder="Пароль" autocomplete="current-password" />
+      <div id="loginError" class="parse-error" hidden>Неверный логин или пароль</div>
+      <div class="modal-actions">
+        <button class="btn-secondary" id="loginCancel">Отмена</button>
+        <button class="btn-primary" id="loginConfirm">Войти</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay secondary" id="deleteModal" hidden>
+  <div class="modal date-modal delete-modal" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <h3 id="deleteTitle">Удалить отчёт?</h3>
+      <button class="modal-close" id="deleteModalClose" aria-label="Закрыть">✕</button>
+    </div>
+    <div class="modal-body">
+      <p id="deleteMessage">Вы действительно хотите удалить этот отчёт?</p>
+      <div class="modal-actions">
+        <button class="btn-secondary" id="deleteCancel">Отмена</button>
+        <button class="btn-danger" id="deleteConfirm">Удалить</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   КОНФИГ (необязательно)
+   Заполни, если хочешь общую базу для всех:
+   const SUPABASE_URL = 'https://xxxxx.supabase.co';
+   const SUPABASE_ANON_KEY = 'eyJhbGciOi...';
+   Пока пусто — работает в локальном режиме (данные в этом браузере).
+   ============================================================ */
+const SUPABASE_URL = '';
+const SUPABASE_ANON_KEY = '';
+
+const VALID_RANKS = ['Intern', 'Moderator', 'Operator', 'Administrator'];
+const RANK_WEIGHT = { 'Intern': 0, 'Moderator': 1, 'Operator': 2, 'Administrator': 3 };
+const LS_DATA_KEY = 'reportsArchiveData_v1';
+
+let REPORTS = [];
+let roster = [];
+let admins = [];
+let dataLoaded = false;
+
+/* ============================================================
+   ИКОНКИ
+   ============================================================ */
+const COPY_ICON_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.5"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg>';
+const CHECK_ICON_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg>';
+const TRASH_ICON_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"></path><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path></svg>';
+
+/* ============================================================
+   ХЕЛПЕРЫ
+   ============================================================ */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const hashHue = str => { let h = 0; for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) % 360; return h; };
+const avatarStyle = id => { const h = hashHue(id); const hue = 190 + (h % 60); return `background:linear-gradient(135deg,hsl(${hue},82%,58%),hsl(${(hue+28)%360},70%,38%))`; };
+
+const fmtDate = d => d ? new Date(d + 'T00:00:00').toLocaleDateString('ru-RU', { day:'numeric', month:'long', year:'numeric' }) : '';
+const shortDate = d => d ? new Date(d + 'T00:00:00').toLocaleDateString('ru-RU', { day:'2-digit', month:'2-digit', year:'2-digit' }) : '';
+
+const RANK_STYLES = {
+  'Intern':        { bg:'rgba(148,163,184,.16)', fg:'#cbd5e1', border:'rgba(148,163,184,.42)' },
+  'Moderator':     { bg:'rgba(96,165,250,.16)',  fg:'#93c5fd', border:'rgba(96,165,250,.45)' },
+  'Operator':      { bg:'rgba(34,211,238,.16)',  fg:'#67e8f9', border:'rgba(34,211,238,.45)' },
+  'Administrator': { bg:'rgba(186,230,253,.16)', fg:'#e0f2fe', border:'rgba(186,230,253,.50)' }
+};
+const rankBadge = rank => {
+  const s = RANK_STYLES[rank] || RANK_STYLES['Intern'];
+  return `<span class="rank-badge" style="background:${s.bg};color:${s.fg};border-color:${s.border}">${esc(rank)}</span>`;
+};
+
+const normalizeRank = s => {
+  if (!s) return '';
+  const t = String(s).trim().toLowerCase().replace(/[*_~`|]/g, '');
+  const map = { 'intern':'Intern', 'стажёр':'Intern', 'стажер':'Intern', 'moderator':'Moderator', 'mod':'Moderator', 'модератор':'Moderator', 'operator':'Operator', 'op':'Operator', 'оператор':'Operator', 'administrator':'Administrator', 'admin':'Administrator', 'администратор':'Administrator' };
+  return map[t] || '';
+};
+
+function hasContent(v) {
+  const t = String(v ?? '').replace(/[*_~`|]/g, '').trim();
+  return t ? /[A-Za-zА-Яа-яЁё0-9]/.test(t) : false;
+}
+function normalizeField(v) {
+  if (!hasContent(v)) return 'Не выявлено';
+  const plain = String(v).replace(/[*_~`|]/g, '').trim();
+  if (/^нет[.!]?$/i.test(plain)) return 'Не выявлено';
+  return String(v).trim();
+}
+function displayField(v) {
+  if (!hasContent(v)) return { html: '<span class="row-val empty">Не выявлено</span>', isEmpty: true };
+  const plain = String(v).replace(/[*_~`|]/g, '').trim();
+  if (/^нет[.!]?$/i.test(plain)) return { html: '<span class="row-val empty">Не выявлено</span>', isEmpty: true };
+  return { html: renderMd(v), isEmpty: false };
+}
+
+function renderMd(text) {
+  if (text === undefined || text === null) return '';
+  let s = esc(text);
+  s = s.replace(/\|\|([\s\S]+?)\|\|/g, '<span class="spoiler">$1</span>');
+  s = s.replace(/\*\*([^*]+?)\*\*/g, '<b>$1</b>');
+  s = s.replace(/__([^_]+?)__/g, '<b>$1</b>');
+  s = s.replace(/~~([^~]+?)~~/g, '<s>$1</s>');
+  s = s.replace(/`([^`]+?)`/g, '<code>$1</code>');
+  s = s.replace(/(^|[^*])\*([^*\n]+?)\*(?!\*)/g, '$1<i>$2</i>');
+  s = s.replace(/(^|[^_])_([^_\n]+?)_(?!_)/g, '$1<i>$2</i>');
+  return s;
+}
+
+const sortKey = r => `${r.date || ''}T${r.timeFrom || '00:00'}`;
+
+function plural(n, one, few, many) {
+  const m10 = n % 10, m100 = n % 100;
+  if (m10 === 1 && m100 !== 11) return one;
+  if (m10 >= 2 && m10 <= 4 && (m100 < 10 || m100 >= 20)) return few;
+  return many;
+}
+
+/* ============================================================
+   ХРАНИЛИЩЕ
+   ============================================================ */
+const DataStore = {
+  mode: 'local',
+  supabase: null,
+  reports: [],
+  roster: [],
+
+  loadLocal() {
+    try {
+      const raw = localStorage.getItem(LS_DATA_KEY);
+      if (!raw) return { reports: [], roster: [] };
+      const p = JSON.parse(raw);
+      return {
+        reports: Array.isArray(p.reports) ? p.reports : [],
+        roster: Array.isArray(p.roster) ? p.roster : []
+      };
+    } catch { return { reports: [], roster: [] }; }
+  },
+
+  saveLocal() {
+    try {
+      localStorage.setItem(LS_DATA_KEY, JSON.stringify({
+        reports: this.reports,
+        roster: this.roster
+      }));
+    } catch (e) { console.error('saveLocal:', e); }
+  },
+
+  async load() {
+    if (this.mode === 'cloud' && this.supabase) {
+      const [r1, r2] = await Promise.all([
+        this.supabase.from('reports').select('*').order('id', { ascending: true }),
+        this.supabase.from('roster').select('*').order('id', { ascending: true })
+      ]);
+      if (r1.error) { console.error('load reports:', r1.error); toast('Ошибка загрузки отчётов', 'err'); }
+      if (r2.error) { console.error('load roster:', r2.error); toast('Ошибка загрузки состава', 'err'); }
+
+      this.reports = (r1.data || []).map(r => ({
+        _id: String(r.id),
+        nick: r.nick,
+        steamId: r.steam_id,
+        rank: r.rank,
+        date: r.date,
+        timeFrom: r.time_from || '',
+        timeTo: r.time_to || '',
+        violations: r.violations || '',
+        suspicious: r.suspicious || ''
+      }));
+      this.roster = (r2.data || []).map(r => ({
+        _id: String(r.id),
+        nick: r.nick,
+        steamId: r.steam_id
+      }));
+    } else {
+      const d = this.loadLocal();
+      this.reports = d.reports;
+      this.roster = d.roster;
+    }
+    REPORTS = this.reports;
+    roster = this.roster;
+  },
+
+  async addReport(data) {
+    if (this.mode === 'cloud' && this.supabase) {
+      const { error } = await this.supabase.from('reports').insert({
+        nick: data.nick, steam_id: data.steamId, rank: data.rank, date: data.date,
+        time_from: data.timeFrom || null, time_to: data.timeTo || null,
+        violations: data.violations || null, suspicious: data.suspicious || null
+      });
+      if (error) { console.error('addReport:', error); toast('Ошибка: ' + error.message, 'err'); return false; }
+      return true;
+    }
+    const id = 'local_' + Date.now() + '_' + Math.random().toString(36).slice(2);
+    this.reports.push({
+      _id: id,
+      nick: data.nick,
+      steamId: data.steamId,
+      rank: data.rank,
+      date: data.date,
+      timeFrom: data.timeFrom || '',
+      timeTo: data.timeTo || '',
+      violations: data.violations || '',
+      suspicious: data.suspicious || ''
+    });
+    this.saveLocal();
+    return true;
+  },
+
+  async deleteReport(id) {
+    if (this.mode === 'cloud' && this.supabase) {
+      const { error } = await this.supabase.from('reports').delete().eq('id', Number(id));
+      if (error) { console.error('deleteReport:', error); toast('Ошибка: ' + error.message, 'err'); return false; }
+      return true;
+    }
+    const idx = this.reports.findIndex(r => String(r._id) === String(id));
+    if (idx >= 0) { this.reports.splice(idx, 1); this.saveLocal(); return true; }
+    return false;
+  },
+
+  async addRoster(nick, steamId) {
+    if (this.mode === 'cloud' && this.supabase) {
+      const { error } = await this.supabase.from('roster').insert({ nick, steam_id: steamId });
+      if (error) { console.error('addRoster:', error); toast('Ошибка: ' + error.message, 'err'); return false; }
+      return true;
+    }
+    const id = 'local_' + Date.now() + '_' + Math.random().toString(36).slice(2);
+    this.roster.push({ _id: id, nick, steamId });
+    this.saveLocal();
+    return true;
+  },
+
+  async removeRoster(id) {
+    if (this.mode === 'cloud' && this.supabase) {
+      const { error } = await this.supabase.from('roster').delete().eq('id', Number(id));
+      if (error) { console.error('removeRoster:', error); toast('Ошибка: ' + error.message, 'err'); return false; }
+      return true;
+    }
+    const idx = this.roster.findIndex(r => String(r._id) === String(id));
+    if (idx >= 0) { this.roster.splice(idx, 1); this.saveLocal(); return true; }
+    return false;
+  },
+
+  async syncRosterNick(rosterId, newNick) {
+    if (this.mode === 'cloud' && this.supabase) {
+      await this.supabase.from('roster').update({ nick: newNick }).eq('id', Number(rosterId));
+    } else {
+      const r = this.roster.find(x => String(x._id) === String(rosterId));
+      if (r) { r.nick = newNick; this.saveLocal(); }
+    }
+  }
+};
+
+async function syncRosterNicks() {
+  for (const entry of DataStore.roster) {
+    const reps = DataStore.reports.filter(r => r.steamId.toLowerCase() === entry.steamId.toLowerCase());
+    if (!reps.length) continue;
+    reps.sort((a, b) => sortKey(b).localeCompare(sortKey(a)));
+    const latestNick = reps[0].nick;
+    if (latestNick && latestNick !== entry.nick) {
+      entry.nick = latestNick;
+      await DataStore.syncRosterNick(entry._id, latestNick);
+    }
+  }
+  roster = DataStore.roster;
+}
+
+/* ============================================================
+   КАТАЛОГ
+   ============================================================ */
+function buildAdmins() {
+  const map = new Map();
+  const ensure = steamId => {
+    const k = String(steamId).toLowerCase();
+    if (!map.has(k)) map.set(k, { steamId, reports: [] });
+    return map.get(k);
+  };
+  roster.forEach(r => ensure(r.steamId));
+  REPORTS.forEach(r => ensure(r.steamId).reports.push(r));
+
+  const list = [];
+  map.forEach(a => {
+    a.reports.sort((x, y) => sortKey(y).localeCompare(sortKey(x)));
+    const latest = a.reports[0];
+    const rosterEntry = roster.find(r => r.steamId.toLowerCase() === a.steamId.toLowerCase());
+    a.rosterNick = rosterEntry ? rosterEntry.nick : '';
+    if (latest) {
+      a.nick = latest.nick; a.rank = latest.rank; a.lastDate = latest.date; a.count = a.reports.length;
+      a.prevNicks = [...new Set(a.reports.map(r => r.nick))].filter(n => n !== latest.nick);
+      a.prevRanks = [...new Set(a.reports.map(r => r.rank))].filter(n => n !== latest.rank);
+    } else {
+      a.nick = a.rosterNick || a.steamId; a.rank = ''; a.lastDate = ''; a.count = 0;
+      a.prevNicks = []; a.prevRanks = [];
+    }
+    list.push(a);
+  });
+  return list;
+}
+
+function isInRoster(steamId) {
+  if (!steamId) return false;
+  const id = String(steamId).toLowerCase();
+  return roster.some(r => r.steamId.toLowerCase() === id);
+}
+function getActiveAdmins() { return admins.filter(a => isInRoster(a.steamId)); }
+
+/* ============================================================
+   СОСТОЯНИЕ
+   ============================================================ */
+const state = { search: '', steamId: null, catalogSort: 'rank', sortOrder: 'desc', showFullHistory: false };
+
+/* ============================================================
+   АВТОРИЗАЦИЯ
+   ============================================================ */
+const AUTH_LOGIN = 'echolaud';
+const AUTH_PASSWORD = 'Qw24yi5b';
+const AUTH_KEY = 'reportAuth';
+let memoryAuth = false;
+
+function hasValidAuth() {
+  try { const raw = localStorage.getItem(AUTH_KEY); if (raw !== null) return raw === '1'; } catch {}
+  return memoryAuth;
+}
+function grantAuth() { memoryAuth = true; try { localStorage.setItem(AUTH_KEY, '1'); } catch {} }
+function revokeAuth() { memoryAuth = false; try { localStorage.removeItem(AUTH_KEY); } catch {} }
+
+function updateAuthUI() {
+  const auth = hasValidAuth();
+  $('#rosterBtn').hidden = !auth;
+  $('#addBtn').hidden = !auth;
+  $('#authBtnText').textContent = auth ? 'Выйти' : 'Вход';
+}
+
+/* ============================================================
+   TOP STATS
+   ============================================================ */
+function renderTopStats() {
+  const active = getActiveAdmins();
+  const totalReports = active.reduce((s, a) => s + a.count, 0);
+  $('#topStats').innerHTML = `
+    <span class="stat"><b>${active.length}</b> ${plural(active.length, 'администратор', 'администратора', 'администраторов')}</span>
+    <span class="stat"><b>${totalReports}</b> ${plural(totalReports, 'отчёт', 'отчёта', 'отчётов')}</span>
+  `;
+}
+
+/* ============================================================
+   ПОИСК + СОРТИРОВКА
+   ============================================================ */
+function matches(admin, query) {
+  if (!query) return true;
+  const q = query.toLowerCase().trim();
+  return admin.steamId.toLowerCase().includes(q) || admin.nick.toLowerCase().includes(q) || admin.rank.toLowerCase().includes(q);
+}
+function reportSortKey(a) { return a.count && a.reports[0] ? sortKey(a.reports[0]) : ''; }
+
+function sortCatalog(list) {
+  if (state.catalogSort === 'noreports') {
+    return [...list].filter(a => a.count === 0).sort((a, b) => a.nick.localeCompare(b.nick, 'ru', { sensitivity: 'base' }));
+  }
+  const arr = [...list];
+  if (state.catalogSort === 'nick') {
+    arr.sort((a, b) => a.nick.localeCompare(b.nick, 'ru', { sensitivity: 'base' }));
+  } else if (state.catalogSort === 'date') {
+    arr.sort((a, b) => reportSortKey(b).localeCompare(reportSortKey(a)));
+  } else {
+    arr.sort((a, b) => {
+      const wa = a.count ? (RANK_WEIGHT[a.rank] ?? 0) : -1;
+      const wb = b.count ? (RANK_WEIGHT[b.rank] ?? 0) : -1;
+      const d = wb - wa;
+      return d !== 0 ? d : reportSortKey(b).localeCompare(reportSortKey(a));
+    });
+  }
+  return arr;
+}
+
+/* ============================================================
+   КАТАЛОГ
+   ============================================================ */
+function renderCatalog() {
+  const gridEl = $('#grid');
+  const emptyEl = $('#empty');
+
+  if (!dataLoaded) {
+    gridEl.innerHTML = '';
+    emptyEl.hidden = false;
+    $('#emptyTitle').textContent = 'Загрузка данных…';
+    $('#emptySub').textContent = 'Подключаемся к архиву';
+    return;
+  }
+
+  const activeAdmins = getActiveAdmins();
+  let list = activeAdmins.filter(a => matches(a, state.search));
+  list = sortCatalog(list);
+
+  if (!list.length) {
+    gridEl.innerHTML = '';
+    emptyEl.hidden = false;
+    if (state.catalogSort === 'noreports' && !state.search.trim()) {
+      $('#emptyTitle').textContent = 'Администраторов без отчётов нет';
+      $('#emptySub').textContent = 'У всех администраторов из состава уже есть отчёты';
+    } else if (state.search.trim()) {
+      $('#emptyTitle').textContent = 'Ничего не найдено';
+      $('#emptySub').textContent = 'Попробуйте изменить запрос';
+    } else if (roster.length === 0) {
+      $('#emptyTitle').textContent = 'В составе пока нет администраторов';
+      $('#emptySub').textContent = 'Нажмите «Состав» в шапке, чтобы добавить';
+    } else {
+      $('#emptyTitle').textContent = 'Ничего не найдено';
+      $('#emptySub').textContent = 'Попробуйте изменить запрос';
+    }
+    return;
+  }
+  emptyEl.hidden = true;
+
+  gridEl.innerHTML = list.map(a => {
+    const initials = (a.nick || a.steamId).slice(0, 2).toUpperCase();
+    const oldLine = a.prevNicks.length ? `<div class="card-old">Ранее: <b>${esc(a.prevNicks.join(', '))}</b></div>` : '';
+    const rankLine = a.rank ? `<div class="card-rank-line">${rankBadge(a.rank)}</div>` : '';
+    const foot = a.count > 0
+      ? `<span><b>${a.count}</b> ${plural(a.count, 'отчёт', 'отчёта', 'отчётов')}</span><span style="opacity:.45">·</span><span>последний ${shortDate(a.lastDate)}</span>`
+      : `<span>нет отчётов</span>`;
+    return `
+      <article class="card" data-steam="${esc(a.steamId)}">
+        <div class="card-top">
+          <div class="avatar" style="${avatarStyle(a.steamId)}">${esc(initials)}</div>
+          <div class="card-titles">
+            <div class="card-nick">${esc(a.nick)}</div>
+            <div class="card-steam-plain">${esc(a.steamId)}</div>
+            ${rankLine}
+          </div>
+        </div>
+        <div class="card-foot">${foot}</div>
+        ${oldLine}
+      </article>
+    `;
+  }).join('');
+}
+
+/* ============================================================
+   КОПИРОВАНИЕ
+   ============================================================ */
+async function copySteamId(steamId, el) {
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(steamId);
+    } else throw new Error('no clipboard');
+  } catch {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = steamId; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+    } catch { toast('Не удалось скопировать', 'err'); return; }
+  }
+  if (el) {
+    const icon = el.querySelector('.copy-icon');
+    if (icon) {
+      icon.innerHTML = CHECK_ICON_SVG; icon.classList.add('copied');
+      setTimeout(() => { icon.innerHTML = COPY_ICON_SVG; icon.classList.remove('copied'); }, 1400);
+    }
+  }
+  toast(`STEAMID скопирован: ${steamId}`);
+}
+
+/* ============================================================
+   ИСТОРИЯ
+   ============================================================ */
+function buildHistory(admin) {
+  const chrono = [...admin.reports].reverse();
+  const out = []; let prev = null;
+  chrono.forEach(r => {
+    const isFirst = !prev;
+    const nickChanged = !isFirst && prev.nick !== r.nick;
+    const rankChanged = !isFirst && prev.rank !== r.rank;
+    if (isFirst || nickChanged || rankChanged) {
+      out.push({ date: r.date, nick: r.nick, rank: r.rank, isFirst, prevNick: prev ? prev.nick : '', prevRank: prev ? prev.rank : '', nickChanged, rankChanged, isCurrent: false });
+    }
+    prev = r;
+  });
+  if (out.length) out[out.length - 1].isCurrent = true;
+  return out;
+}
+function historyChangeText(h) {
+  if (h.isFirst) return 'первое появление в архиве';
+  const parts = [];
+  if (h.nickChanged) parts.push(`ник: ${h.prevNick} → ${h.nick}`);
+  if (h.rankChanged) parts.push(`ранг: ${h.prevRank} → ${h.rank}`);
+  return parts.join(' · ');
+}
+
+/* ============================================================
+   ПРОФИЛЬ
+   ============================================================ */
+function renderProfile(steamId) {
+  const admin = admins.find(a => a.steamId === steamId);
+  if (!admin) { closeProfile(); return; }
+
+  const initials = (admin.nick || admin.steamId).slice(0, 2).toUpperCase();
+  const historyChrono = buildHistory(admin);
+  const historyOrdered = [...historyChrono].reverse();
+  const visibleHistory = state.showFullHistory ? historyOrdered : historyOrdered.slice(0, 2);
+
+  const historyHtml = visibleHistory.map((h, i) => `
+    <div class="tl-item">
+      <div class="tl-date">${fmtDate(h.date)}${h.isCurrent ? ' · актуально' : ''}</div>
+      <div class="tl-body"><span class="tl-nick">${esc(h.nick)}</span>${rankBadge(h.rank)}</div>
+      <div class="tl-changes">${esc(historyChangeText(h))}</div>
+    </div>
+  `).join('');
+
+  const historyToggleHtml = historyOrdered.length > 2
+    ? `<button class="history-toggle" id="historyToggle">${state.showFullHistory ? 'Скрыть полную историю изменений' : 'Показать полную историю изменений'}</button>`
+    : '';
+
+  const historyBlockHtml = historyOrdered.length
+    ? `<div class="history-block"><h3 class="section-title">История изменений</h3><div class="timeline">${historyHtml}</div>${historyToggleHtml}</div>`
+    : '';
+
+  const flags = new Map();
+  admin.reports.forEach((r, i) => {
+    const older = admin.reports[i + 1];
+    flags.set(r, { isLatest: i === 0, rankChanged: !!(older && older.rank !== r.rank) });
+  });
+
+  const sortedReports = [...admin.reports].sort((a, b) => {
+    const cmp = sortKey(b).localeCompare(sortKey(a));
+    return state.sortOrder === 'desc' ? cmp : -cmp;
+  });
+
+  const reportsHtml = sortedReports.map(r => {
+    const f = flags.get(r);
+    const changedTags = f.rankChanged ? '<span class="changed-tag">смена ранга</span>' : '';
+    const timeStr = (r.timeFrom || r.timeTo) ? `${r.timeFrom || '?'}${r.timeTo ? '–' + r.timeTo : ''}` : '—';
+    const viol = displayField(r.violations);
+    const susp = displayField(r.suspicious);
+    return `
+      <article class="report ${f.isLatest ? 'is-latest' : ''}">
+        <div class="report-head">
+          <span class="report-date">${fmtDate(r.date)} · ${esc(timeStr)}</span>
+          <div class="report-head-right">
+            <button class="report-delete" data-id="${esc(r._id)}" title="Удалить отчёт">${TRASH_ICON_SVG}</button>
+          </div>
+        </div>
+        <div class="report-identity">
+          <span class="report-nick">${esc(admin.nick)}</span>
+          ${rankBadge(r.rank)}
+          ${changedTags}
+        </div>
+        <div class="report-row"><span class="row-label">Нарушение правил сервера / устава:</span> <span class="row-val">${viol.html}</span></div>
+        <div class="report-row"><span class="row-label">Сомнительные действия:</span> <span class="row-val">${susp.html}</span></div>
+      </article>
+    `;
+  }).join('');
+
+  const reportsEmptyHtml = sortedReports.length ? '' : '<div class="roster-empty">Отчётов пока нет</div>';
+  const rankHtml = admin.rank ? rankBadge(admin.rank) : '';
+  const metaHtml = admin.count > 0
+    ? `<b>${admin.count}</b> ${plural(admin.count, 'отчёт', 'отчёта', 'отчётов')} · последний от <b>${fmtDate(admin.lastDate)}</b>`
+    : 'Отчётов пока нет';
+
+  $('#profile').innerHTML = `
+    <div class="profile-head">
+      <div class="profile-avatar" style="${avatarStyle(admin.steamId)}">${esc(initials)}</div>
+      <div class="profile-info">
+        <h2>${esc(admin.nick)}</h2>
+        <div class="steam-copy-row" data-steam="${esc(admin.steamId)}" title="Нажмите, чтобы скопировать">
+          <span class="steam-text">${esc(admin.steamId)}</span>
+          <span class="copy-icon">${COPY_ICON_SVG}</span>
+        </div>
+        <div class="profile-sub">${rankHtml}</div>
+        <div class="profile-meta">${metaHtml}</div>
+      </div>
+    </div>
+    ${historyBlockHtml}
+    <div class="section-head">
+      <h3 class="section-title">Все отчёты (${admin.count})</h3>
+      <div class="sort-bar">
+        <span class="sort-label">Сортировка:</span>
+        <button class="sort-btn ${state.sortOrder === 'desc' ? 'active' : ''}" data-sort="desc">Новые</button>
+        <button class="sort-btn ${state.sortOrder === 'asc' ? 'active' : ''}" data-sort="asc">Старые</button>
+      </div>
+    </div>
+    <div class="reports">${reportsHtml}${reportsEmptyHtml}</div>
+  `;
+}
+
+/* ============================================================
+   НАВИГАЦИЯ
+   ============================================================ */
+function openProfile(steamId) {
+  state.steamId = steamId;
+  state.sortOrder = 'desc';
+  state.showFullHistory = false;
+  $('#catalogView').hidden = true;
+  $('#profileView').hidden = false;
+  renderProfile(steamId);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function closeProfile() {
+  state.steamId = null;
+  $('#profileView').hidden = true;
+  $('#catalogView').hidden = false;
+  window.scrollTo({ top: 0 });
+}
+
+/* ============================================================
+   ПАРСЕР DISCORD
+   ============================================================ */
+const LABEL_RE = /^(?:ник(?:нейм)?|steam[\s_-]*id|стим[\s_-]*ид|ранг|время\s*слежки|промежуток\s*времени|нарушения?|сомнительные\s*действия)[\s*_~`|]*[:\-–—][\s*_~`|]*/i;
+
+function stripLabel(raw) {
+  let s = String(raw ?? '').trim();
+  s = s.replace(/^[\s*_~`|]+/, '');
+  s = s.replace(LABEL_RE, '');
+  return s.trim();
+}
+function extractSteamId(text) {
+  const m = text.match(/STEAM_[0-5]:[01]:\d+/i); if (m) return m[0];
+  const m2 = text.match(/\b7656\d{13}\b/); if (m2) return m2[0];
+  return '';
+}
+function parseDate(text) {
+  let m = text.match(/(\d{4})-(\d{2})-(\d{2})/); if (m) return `${m[1]}-${m[2]}-${m[3]}`;
+  m = text.match(/(\d{1,2})[.\/](\d{1,2})[.\/](\d{2,4})/);
+  if (m) { let y = m[3]; if (y.length === 2) y = '20' + y; return `${y}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`; }
+  return '';
+}
+function addHour(t) {
+  const m = t.match(/^(\d{1,2}):(\d{2})$/); if (!m) return '';
+  const h = (parseInt(m[1], 10) + 1) % 24;
+  return `${String(h).padStart(2,'0')}:${m[2]}`;
+}
+function parseTimeRange(text) {
+  let m = text.match(/(\d{1,2}:\d{2})\s*(?:-|–|—|до|to)\s*(\d{1,2}:\d{2})/i);
+  if (m) return { from: m[1].padStart(5,'0'), to: m[2].padStart(5,'0') };
+  m = text.match(/(\d{1,2}:\d{2})/);
+  if (m) { const f = m[1].padStart(5,'0'); return { from: f, to: addHour(f) }; }
+  return { from: '', to: '' };
+}
+function todayISO() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+function isValidDateISO(s) { return s && /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(new Date(s + 'T00:00:00').getTime()); }
+
+function parseDiscordReport(text) {
+  const raw = text.replace(/\r\n/g, '\n');
+  const sections = {}; let cur = null;
+  raw.split('\n').forEach(line => {
+    const m = line.match(/^\s*(\d+)\s*[.)\-:]\s*(.*)$/);
+    if (m) { cur = parseInt(m[1], 10); sections[cur] = (sections[cur] ? sections[cur] + '\n' : '') + m[2].trim(); }
+    else if (cur !== null && line.trim()) sections[cur] += '\n' + line.trim();
+  });
+  const hasNum = Object.keys(sections).length >= 4;
+  const out = { nick:'', steamId:'', rank:'', date:'', timeFrom:'', timeTo:'', violations:'', suspicious:'' };
+
+  if (hasNum) {
+    out.nick = stripLabel(sections[1] || '');
+    const s2 = stripLabel(sections[2] || ''), s3 = stripLabel(sections[3] || '');
+    const st2 = extractSteamId(s2), st3 = extractSteamId(s3);
+    const rk2 = normalizeRank(s2), rk3 = normalizeRank(s3);
+    if (st2) out.steamId = st2; else if (st3) out.steamId = st3;
+    if (rk2) out.rank = rk2; else if (rk3) out.rank = rk3;
+    const tt = (sections[4] || '').replace(/\n/g, ' ');
+    const tr = parseTimeRange(tt);
+    out.timeFrom = tr.from; out.timeTo = tr.to; out.date = parseDate(tt);
+    out.violations = stripLabel(sections[5] || '');
+    out.suspicious = stripLabel(sections[6] || '');
+  }
+  if (!out.steamId) out.steamId = extractSteamId(raw);
+  if (!out.nick) { const m = raw.match(/ник(?:нейм)?[\s*_~`|]*[:\-–—][\s*_~`|]*([^\n]+)/i); if (m) out.nick = m[1].trim(); }
+  if (!out.rank) { const m = raw.match(/ранг[\s*_~`|]*[:\-–—][\s*_~`|]*([^\n]+)/i); if (m) out.rank = m[1].trim(); else for (const r of VALID_RANKS) if (new RegExp('\\b' + r + '\\b','i').test(raw)) { out.rank = r; break; } }
+  if (!out.date) out.date = parseDate(raw);
+  if (!out.timeFrom) { const tr = parseTimeRange(raw); if (tr.from) { out.timeFrom = tr.from; out.timeTo = tr.to; } }
+  if (!out.violations) { const m = raw.match(/нарушени[а-я]*[\s*_~`|]*[:\-–—][\s*_~`|]*([^\n]+)/i); if (m) out.violations = m[1].trim(); }
+  if (!out.suspicious) { const m = raw.match(/сомнительные\s*действия[\s*_~`|]*[:\-–—][\s*_~`|]*([^\n]+)/i); if (m) out.suspicious = m[1].trim(); }
+  const nr = normalizeRank(out.rank); if (nr) out.rank = nr;
+
+  const hv = hasContent(out.violations), hs = hasContent(out.suspicious);
+  out.violations = normalizeField(out.violations);
+  out.suspicious = normalizeField(out.suspicious);
+
+  const errors = [];
+  if (!out.nick) errors.push('не найден никнейм');
+  if (!out.steamId) errors.push('не найден STEAMID');
+  else if (!/^STEAM_[0-5]:[01]:\d+$|^7656\d{13}$/i.test(out.steamId)) errors.push('STEAMID не по формату');
+  if (!out.rank) errors.push('не указан ранг');
+  else if (!VALID_RANKS.includes(out.rank)) errors.push(`ранг «${out.rank}» не в списке`);
+  if (!hv && !hs) errors.push('нет текста в «Нарушениях» и «Сомнительных действиях»');
+
+  return { data: out, errors };
+}
+
+/* ============================================================
+   TOAST
+   ============================================================ */
+function toast(msg, type = 'ok') {
+  const el = document.createElement('div');
+  el.className = 'toast' + (type === 'err' ? ' err' : '');
+  el.textContent = msg;
+  document.body.appendChild(el);
+  requestAnimationFrame(() => el.classList.add('show'));
+  setTimeout(() => { el.classList.remove('show'); setTimeout(() => el.remove(), 320); }, 2500);
+}
+
+function closeModalById(id) { $(id).hidden = true; }
+function openModalById(id) { $(id).hidden = false; }
+
+/* ============================================================
+   ПОДТВЕРЖДЕНИЕ
+   ============================================================ */
+let pendingConfirmAction = null;
+function openConfirmModal(title, message, confirmText, onConfirm) {
+  $('#deleteTitle').textContent = title;
+  $('#deleteMessage').textContent = message;
+  $('#deleteConfirm').textContent = confirmText || 'Удалить';
+  pendingConfirmAction = typeof onConfirm === 'function' ? onConfirm : null;
+  $('#deleteModal').hidden = false;
+}
+function closeDeleteModal() { $('#deleteModal').hidden = true; pendingConfirmAction = null; }
+
+/* ============================================================
+   ВХОД
+   ============================================================ */
+let pendingAuthAction = null;
+function openLoginModal(action) {
+  pendingAuthAction = typeof action === 'function' ? action : null;
+  $('#loginModal').hidden = false;
+  $('#loginUser').value = '';
+  $('#loginPass').value = '';
+  $('#loginError').hidden = true;
+  setTimeout(() => $('#loginUser').focus(), 60);
+}
+function closeLoginModal() {
+  $('#loginModal').hidden = true;
+  $('#loginUser').value = '';
+  $('#loginPass').value = '';
+  $('#loginError').hidden = true;
+  pendingAuthAction = null;
+}
+function submitLogin() {
+  const u = $('#loginUser').value.trim();
+  const p = $('#loginPass').value;
+  if (u === AUTH_LOGIN && p === AUTH_PASSWORD) {
+    grantAuth();
+    updateAuthUI();
+    const act = pendingAuthAction;
+    pendingAuthAction = null;
+    $('#loginModal').hidden = true;
+    $('#loginUser').value = '';
+    $('#loginPass').value = '';
+    $('#loginError').hidden = true;
+    toast('Успешно! Вы вошли в аккаунт');
+    if (act) act();
+  } else {
+    $('#loginError').textContent = 'Неверный логин или пароль';
+    $('#loginError').hidden = false;
+    $('#loginPass').select();
+  }
+}
+
+/* ============================================================
+   ЗАГРУЗКА ДАННЫХ
+   ============================================================ */
+async function loadAllData() {
+  try {
+    await DataStore.load();
+    await syncRosterNicks();
+    admins = buildAdmins();
+    dataLoaded = true;
+    renderTopStats();
+    renderCatalog();
+    if (state.steamId) {
+      const admin = admins.find(a => a.steamId === state.steamId);
+      if (admin && isInRoster(admin.steamId)) renderProfile(state.steamId);
+      else closeProfile();
+    }
+    if (!$('#rosterModal').hidden) renderRosterModal();
+  } catch (e) {
+    console.error('loadAllData:', e);
+    dataLoaded = true;
+    renderCatalog();
+  }
+}
+
+/* ============================================================
+   SUBSCRIBE (только облако)
+   ============================================================ */
+function subscribeToChanges() {
+  if (DataStore.mode !== 'cloud' || !DataStore.supabase) return;
+  DataStore.supabase.channel('reports-ch')
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'reports' }, () => loadAllData())
+    .subscribe();
+  DataStore.supabase.channel('roster-ch')
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'roster' }, () => loadAllData())
+    .subscribe();
+}
+
+/* ============================================================
+   ИНИЦИАЛИЗАЦИЯ БЭКЕНДА
+   ============================================================ */
+function loadSupabaseSDK() {
+  return new Promise((resolve, reject) => {
+    if (window.supabase) return resolve();
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+    s.onload = resolve;
+    s.onerror = () => reject(new Error('CDN failed'));
+    document.head.appendChild(s);
+  });
+}
+
+async function initBackend() {
+  if (SUPABASE_URL && SUPABASE_ANON_KEY) {
+    try {
+      await loadSupabaseSDK();
+      DataStore.supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      DataStore.mode = 'cloud';
+    } catch (e) {
+      console.warn('Supabase недоступен, работаем локально:', e);
+      DataStore.mode = 'local';
+    }
+  } else {
+    DataStore.mode = 'local';
+  }
+  await loadAllData();
+  subscribeToChanges();
+}
+
+/* ============================================================
+   СОСТАВ — UI
+   ============================================================ */
+function renderRosterModal() {
+  const list = $('#rosterList');
+  if (!roster.length) {
+    list.innerHTML = '<div class="roster-empty">Состав пуст. Добавьте администратора ниже.</div>';
+    return;
+  }
+  list.innerHTML = roster.map(r => `
+    <div class="roster-item">
+      <div class="roster-item-info">
+        <b>${esc(r.nick)}</b>
+        <span>${esc(r.steamId)}</span>
+      </div>
+      <button class="roster-remove" data-id="${esc(r._id)}" title="Снять">${TRASH_ICON_SVG}</button>
+    </div>
+  `).join('');
+}
+
+function openRosterModal() {
+  if (!hasValidAuth()) { updateAuthUI(); openLoginModal(openRosterModal); return; }
+  $('#rosterModal').hidden = false;
+  renderRosterModal();
+}
+function closeRosterModal() { $('#rosterModal').hidden = true; $('#rosterError').hidden = true; }
+
+/* ============================================================
+   ПРИВЯЗКА ОБРАБОТЧИКОВ
+   ============================================================ */
+function bindAllHandlers() {
+  let pendingSaveData = null;
+
+  // TOPBAR
+  $('#rosterBtn').addEventListener('click', openRosterModal);
+  $('#helpBtn').addEventListener('click', () => $('#helpModal').hidden = false);
+  $('#authBtn').addEventListener('click', () => {
+    if (hasValidAuth()) {
+      openConfirmModal(
+        'Выйти из аккаунта?',
+        'Кнопки «Состав» и «+ Добавить отчёт» будут скрыты.',
+        'Выйти',
+        () => {
+          revokeAuth();
+          updateAuthUI();
+          if (!$('#rosterModal').hidden) closeRosterModal();
+          if (!$('#modalOverlay').hidden) closeModalById('#modalOverlay');
+          toast('Вы вышли из аккаунта');
+        }
+      );
+    } else {
+      openLoginModal(() => {});
+    }
+  });
+  $('#addBtn').addEventListener('click', () => {
+    if (!hasValidAuth()) { updateAuthUI(); openLoginModal(() => openModalById('#modalOverlay')); return; }
+    openModalById('#modalOverlay');
+    $('#reportText').value = '';
+    $('#parseResult').hidden = true;
+    $('#parseError').hidden = true;
+    $('#saveBtn').disabled = false;
+    setTimeout(() => $('#reportText').focus(), 60);
+  });
+
+  // CATALOG
+  $('#catalogSortBar').addEventListener('click', e => {
+    const btn = e.target.closest('.sort-chip'); if (!btn) return;
+    state.catalogSort = btn.dataset.catalogSort;
+    document.querySelectorAll('.sort-chip').forEach(b => b.classList.toggle('active', b.dataset.catalogSort === state.catalogSort));
+    renderCatalog();
+  });
+  $('#searchInput').addEventListener('input', e => {
+    state.search = e.target.value;
+    $('#clearSearch').hidden = !state.search;
+    renderCatalog();
+  });
+  $('#clearSearch').addEventListener('click', () => {
+    $('#searchInput').value = ''; state.search = ''; $('#clearSearch').hidden = true;
+    $('#searchInput').focus(); renderCatalog();
+  });
+  $('#grid').addEventListener('click', e => {
+    const card = e.target.closest('.card'); if (!card) return;
+    openProfile(card.dataset.steam);
+  });
+  $('#backBtn').addEventListener('click', closeProfile);
+
+  // PROFILE
+  $('#profile').addEventListener('click', e => {
+    const hist = e.target.closest('#historyToggle');
+    if (hist) { state.showFullHistory = !state.showFullHistory; renderProfile(state.steamId); return; }
+
+    const steamRow = e.target.closest('.steam-copy-row');
+    if (steamRow) { e.stopPropagation(); copySteamId(steamRow.dataset.steam, steamRow); return; }
+
+    const delBtn = e.target.closest('.report-delete');
+    if (delBtn) {
+      e.stopPropagation();
+      if (!hasValidAuth()) { updateAuthUI(); openLoginModal(() => {}); return; }
+      const id = delBtn.dataset.id;
+      if (!id) return;
+      openConfirmModal(
+        'Удалить отчёт?',
+        'Вы действительно хотите удалить этот отчёт? Действие нельзя отменить.',
+        'Удалить',
+        async () => {
+          const ok = await DataStore.deleteReport(id);
+          if (!ok) return;
+          await loadAllData();
+          toast('Отчёт удалён');
+        }
+      );
+      return;
+    }
+    const sortBtn = e.target.closest('.sort-btn');
+    if (sortBtn) { state.sortOrder = sortBtn.dataset.sort; renderProfile(state.steamId); }
+  });
+
+  // ADD REPORT MODAL
+  $('#modalClose').addEventListener('click', () => closeModalById('#modalOverlay'));
+  $('#modalOverlay').addEventListener('click', e => { if (e.target === $('#modalOverlay')) closeModalById('#modalOverlay'); });
+
+  function showParseError(html) { $('#parseError').innerHTML = html; $('#parseError').hidden = false; }
+
+  $('#parseBtn').addEventListener('click', () => {
+    const text = $('#reportText').value.trim();
+    if (!text) { showParseError('Вставьте текст отчёта.'); return; }
+    const { data, errors } = parseDiscordReport(text);
+    $('#pf-nick').value = data.nick || '';
+    $('#pf-steam').value = data.steamId || '';
+    $('#pf-rank').value = data.rank || '';
+    $('#pf-date').value = data.date || '';
+    $('#pf-from').value = data.timeFrom || '';
+    $('#pf-to').value = data.timeTo || '';
+    $('#pf-viol').value = data.violations || '';
+    $('#pf-susp').value = data.suspicious || '';
+    $('#parseResult').hidden = false;
+    $('#saveBtn').disabled = false;
+    if (errors.length) showParseError('⚠ ' + errors.map(m => '• ' + m).join('<br>• '));
+    else $('#parseError').hidden = true;
+  });
+
+  $('#saveBtn').addEventListener('click', () => {
+    if (!hasValidAuth()) { updateAuthUI(); openLoginModal(() => {}); return; }
+    const violRaw = $('#pf-viol').value.trim();
+    const suspRaw = $('#pf-susp').value.trim();
+    const data = {
+      nick: $('#pf-nick').value.trim(),
+      steamId: $('#pf-steam').value.trim(),
+      rank: $('#pf-rank').value.trim(),
+      date: $('#pf-date').value.trim(),
+      timeFrom: $('#pf-from').value.trim(),
+      timeTo: $('#pf-to').value.trim(),
+      violations: violRaw, suspicious: suspRaw
+    };
+    const errors = [];
+    if (!data.nick) errors.push('никнейм');
+    if (!data.steamId) errors.push('STEAMID');
+    else if (!/^STEAM_[0-5]:[01]:\d+$|^7656\d{13}$/i.test(data.steamId)) errors.push('формат STEAMID');
+    else if (!isInRoster(data.steamId)) errors.push('STEAMID не в составе');
+    const nr = normalizeRank(data.rank);
+    if (!nr) errors.push(`ранг (${VALID_RANKS.join(' / ')})`);
+    if (errors.length) { showParseError('⚠ Проверьте: <b>' + errors.join('</b>, <b>') + '</b>'); return; }
+    if (!hasContent(violRaw) && !hasContent(suspRaw)) {
+      showParseError('⚠ Заполните «Нарушения» или «Сомнительные действия».');
+      return;
+    }
+    data.rank = nr;
+    data.violations = normalizeField(violRaw);
+    data.suspicious = normalizeField(suspRaw);
+    if (data.timeFrom && !data.timeTo) data.timeTo = addHour(data.timeFrom);
+
+    pendingSaveData = data;
+    const defDate = isValidDateISO(data.date) ? data.date : todayISO();
+    $('#dateModal').hidden = false;
+    $('#dateInput').value = defDate;
+    setTimeout(() => $('#dateInput').focus(), 60);
+  });
+
+  // DATE MODAL
+  $('#dateModalClose').addEventListener('click', () => { $('#dateModal').hidden = true; pendingSaveData = null; });
+  $('#dateCancel').addEventListener('click', () => { $('#dateModal').hidden = true; pendingSaveData = null; });
+  $('#dateModal').addEventListener('click', e => { if (e.target === $('#dateModal')) { $('#dateModal').hidden = true; pendingSaveData = null; } });
+
+  $('#dateConfirm').addEventListener('click', async () => {
+    const chosen = $('#dateInput').value;
+    if (!isValidDateISO(chosen)) { $('#dateInput').focus(); return; }
+    if (!pendingSaveData) { $('#dateModal').hidden = true; return; }
+
+    const data = pendingSaveData;
+    data.date = chosen;
+
+    $('#dateConfirm').disabled = true;
+    const ok = await DataStore.addReport(data);
+    $('#dateConfirm').disabled = false;
+
+    if (!ok) return;
+
+    await loadAllData();
+
+    $('#dateModal').hidden = true;
+    closeModalById('#modalOverlay');
+    toast(`Отчёт добавлен — ${data.nick} (${data.rank})`);
+    pendingSaveData = null;
+  });
+
+  // HELP MODAL
+  $('#helpModalClose').addEventListener('click', () => $('#helpModal').hidden = true);
+  $('#helpOk').addEventListener('click', () => $('#helpModal').hidden = true);
+  $('#helpModal').addEventListener('click', e => { if (e.target === $('#helpModal')) $('#helpModal').hidden = true; });
+
+  // ROSTER MODAL
+  $('#rosterModalClose').addEventListener('click', closeRosterModal);
+  $('#rosterCancel').addEventListener('click', closeRosterModal);
+  $('#rosterModal').addEventListener('click', e => { if (e.target === $('#rosterModal')) closeRosterModal(); });
+  $('#rosterList').addEventListener('click', e => {
+    const btn = e.target.closest('.roster-remove'); if (!btn) return;
+    if (!hasValidAuth()) { updateAuthUI(); openLoginModal(openRosterModal); return; }
+    const id = btn.dataset.id;
+    const item = roster.find(r => String(r._id) === String(id));
+    if (!item) return;
+    openConfirmModal(
+      'Снять администратора?',
+      `Снять «${item.nick}» (${item.steamId})? Отчёты останутся в архиве, но перестанут отображаться в каталоге.`,
+      'Снять',
+      async () => {
+        const ok = await DataStore.removeRoster(id);
+        if (!ok) return;
+        await loadAllData();
+        renderRosterModal();
+        toast('Администратор снят');
+      }
+    );
+  });
+  $('#rosterAddBtn').addEventListener('click', async () => {
+    if (!hasValidAuth()) { updateAuthUI(); openLoginModal(openRosterModal); return; }
+    const nick = $('#rosterNick').value.trim();
+    const steamId = $('#rosterSteam').value.trim();
+    const errors = [];
+    if (!nick) errors.push('ник');
+    if (!steamId) errors.push('STEAMID');
+    else if (!/^STEAM_[0-5]:[01]:\d+$|^7656\d{13}$/i.test(steamId)) errors.push('формат STEAMID');
+    else if (isInRoster(steamId)) errors.push('STEAMID уже есть');
+    if (errors.length) { $('#rosterError').textContent = '⚠ ' + errors.join(', '); $('#rosterError').hidden = false; return; }
+    $('#rosterError').hidden = true;
+    $('#rosterAddBtn').disabled = true;
+    const ok = await DataStore.addRoster(nick, steamId);
+    $('#rosterAddBtn').disabled = false;
+    if (!ok) return;
+    $('#rosterNick').value = ''; $('#rosterSteam').value = '';
+    await loadAllData();
+    renderRosterModal();
+    toast('Администратор добавлен');
+  });
+
+  // LOGIN MODAL
+  $('#loginConfirm').addEventListener('click', submitLogin);
+  $('#loginCancel').addEventListener('click', closeLoginModal);
+  $('#loginModalClose').addEventListener('click', closeLoginModal);
+  $('#loginModal').addEventListener('click', e => { if (e.target === $('#loginModal')) closeLoginModal(); });
+  $('#loginPass').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); submitLogin(); } });
+  $('#loginUser').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('#loginPass').focus(); } });
+
+  // DELETE CONFIRM MODAL
+  $('#deleteModalClose').addEventListener('click', closeDeleteModal);
+  $('#deleteCancel').addEventListener('click', closeDeleteModal);
+  $('#deleteModal').addEventListener('click', e => { if (e.target === $('#deleteModal')) closeDeleteModal(); });
+  $('#deleteConfirm').addEventListener('click', () => {
+    if (!pendingConfirmAction) { closeDeleteModal(); return; }
+    const act = pendingConfirmAction;
+    pendingConfirmAction = null;
+    $('#deleteModal').hidden = true;
+    act();
+  });
+
+  // ESC
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      if (!$('#loginModal').hidden) closeLoginModal();
+      else if (!$('#deleteModal').hidden) closeDeleteModal();
+      else if (!$('#helpModal').hidden) $('#helpModal').hidden = true;
+      else if (!$('#rosterModal').hidden) closeRosterModal();
+      else if (!$('#dateModal').hidden) { $('#dateModal').hidden = true; pendingSaveData = null; }
+      else if (!$('#modalOverlay').hidden) closeModalById('#modalOverlay');
+      else if (state.steamId) closeProfile();
+    }
+  });
+}
+
+/* ============================================================
+   СТАРТ
+   ============================================================ */
+function startApp() {
+  try { bindAllHandlers(); } catch (e) { console.error('bindAllHandlers:', e); }
+
+  try {
+    updateAuthUI();
+    document.querySelectorAll('.sort-chip').forEach(b => b.classList.toggle('active', b.dataset.catalogSort === state.catalogSort));
+    renderTopStats();
+    renderCatalog();
+  } catch (e) { console.error('initial ui:', e); }
+
+  initBackend().catch(e => {
+    console.error('initBackend:', e);
+    dataLoaded = true;
+    renderCatalog();
+  });
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', startApp);
+} else {
+  startApp();
+}
+</script>
+</body>
+</html>
