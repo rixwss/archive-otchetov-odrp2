@@ -212,6 +212,9 @@
   .login-modal input[type="text"]{margin-bottom:10px}
 
   .roster-modal{max-width:560px}
+  .roster-search{width:100%;padding:11px 13px;border-radius:12px;background:rgba(255,255,255,.045);border:1px solid var(--border);color:var(--text);font-size:13.5px;font-family:inherit;outline:none;margin-bottom:12px;transition:.25s var(--ease)}
+  .roster-search:focus{border-color:rgba(34,211,238,.55);box-shadow:0 0 0 4px rgba(34,211,238,.12)}
+  .roster-search::placeholder{color:#5b7088}
   .roster-list{display:flex;flex-direction:column;gap:8px;margin-bottom:16px;max-height:260px;overflow-y:auto;padding-right:4px}
   .roster-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.045);border:1px solid var(--border)}
   .roster-item-info{display:flex;flex-direction:column;min-width:0}
@@ -295,7 +298,7 @@
     <div class="toolbar">
       <div class="search">
         <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
-        <input id="searchInput" type="text" placeholder="Поиск: ник, STEAMID или ранг…" autocomplete="off" />
+        <input id="searchInput" type="text" placeholder="Поиск: ник или STEAMID…" autocomplete="off" />
         <button id="clearSearch" class="clear" hidden aria-label="Очистить">✕</button>
       </div>
       <div class="catalog-sort-bar" id="catalogSortBar">
@@ -387,19 +390,19 @@
     <div class="modal-body">
       <div class="help-content">
         <h4>1. Поиск и сортировка</h4>
-        <p>Ищите по нику, STEAMID или рангу. Кнопки сортировки меняют порядок карточек. «Без отчётов» — только те, у кого нет отчётов.</p>
+        <p>Ищите по нику или STEAMID. Кнопки сортировки меняют порядок карточек. «Без отчётов» — только те, у кого нет отчётов.</p>
         <h4>2. Профиль</h4>
         <p>Нажмите на карточку — откроется профиль. «← К каталогу» или Esc — назад.</p>
         <h4>3. STEAMID</h4>
         <p>Клик по строке STEAMID в профиле — копирует в буфер обмена.</p>
         <h4>4. История</h4>
-        <p>В профиле — смены ника и ранга по датам. Кнопка «Показать полную историю» — если записей больше двух.</p>
+        <p>В профиле — смены ника по датам. Кнопка «Показать полную историю» — если записей больше двух.</p>
         <h4>5. Отчёты</h4>
-        <p>Сортировка «Новые» / «Старые». Спойлеры <code>||...||</code> раскрываются кликом. Корзина удаляет отчёт.</p>
+        <p>Сортировка «Новые» / «Старые». Спойлеры <code>||...||</code> раскрываются кликом. Корзина удаляет отчёт. Ранг отображается только в отчёте.</p>
         <h4>6. Добавление</h4>
         <p>Кнопка «+ Добавить отчёт» видна после входа. Вставьте текст из Discord → «Распарсить» → проверьте → «Сохранить отчёт» → выберите дату.</p>
         <h4>7. Состав</h4>
-        <p>Кнопка «Состав» видна после входа. Ник в составе автоматически обновляется из самого свежего отчёта.</p>
+        <p>Кнопка «Состав» видна после входа. Внутри есть поиск по нику или STEAMID. Ник в составе автоматически обновляется из самого свежего отчёта.</p>
         <h4>8. Вход</h4>
         <p>Нужен для редактирования состава и добавления отчётов. Доступ сохраняется до выхода.</p>
       </div>
@@ -417,6 +420,7 @@
       <button class="modal-close" id="rosterModalClose" aria-label="Закрыть">✕</button>
     </div>
     <div class="modal-body">
+      <input id="rosterSearchInput" class="roster-search" type="text" placeholder="Поиск по нику или STEAMID…" autocomplete="off" />
       <div class="roster-list" id="rosterList"></div>
       <div class="roster-add" id="rosterAddBlock">
         <h4>Добавить администратора</h4>
@@ -742,7 +746,7 @@ function renderTopStats() {
 function matches(admin, query) {
   if (!query) return true;
   const q = query.toLowerCase().trim();
-  return admin.steamId.toLowerCase().includes(q) || admin.nick.toLowerCase().includes(q) || admin.rank.toLowerCase().includes(q);
+  return admin.steamId.toLowerCase().includes(q) || admin.nick.toLowerCase().includes(q);
 }
 function reportSortKey(a) { return a.count && a.reports[0] ? sortKey(a.reports[0]) : ''; }
 
@@ -808,7 +812,6 @@ function renderCatalog() {
   gridEl.innerHTML = list.map(a => {
     const initials = (a.nick || a.steamId).slice(0, 2).toUpperCase();
     const oldLine = a.prevNicks.length ? `<div class="card-old">Ранее: <b>${esc(a.prevNicks.join(', '))}</b></div>` : '';
-    const rankLine = a.rank ? `<div class="card-rank-line">${rankBadge(a.rank)}</div>` : '';
     const foot = a.count > 0
       ? `<span><b>${a.count}</b> ${plural(a.count, 'отчёт', 'отчёта', 'отчётов')}</span><span style="opacity:.45">·</span><span>последний ${shortDate(a.lastDate)}</span>`
       : `<span>нет отчётов</span>`;
@@ -819,7 +822,6 @@ function renderCatalog() {
           <div class="card-titles">
             <div class="card-nick">${esc(a.nick)}</div>
             <div class="card-steam-plain">${esc(a.steamId)}</div>
-            ${rankLine}
           </div>
         </div>
         <div class="card-foot">${foot}</div>
@@ -855,7 +857,7 @@ async function copySteamId(steamId, el) {
 }
 
 /* ============================================================
-   ИСТОРИЯ
+   ИСТОРИЯ (только смены ника)
    ============================================================ */
 function buildHistory(admin) {
   const chrono = [...admin.reports].reverse();
@@ -863,9 +865,8 @@ function buildHistory(admin) {
   chrono.forEach(r => {
     const isFirst = !prev;
     const nickChanged = !isFirst && prev.nick !== r.nick;
-    const rankChanged = !isFirst && prev.rank !== r.rank;
-    if (isFirst || nickChanged || rankChanged) {
-      out.push({ date: r.date, nick: r.nick, rank: r.rank, isFirst, prevNick: prev ? prev.nick : '', prevRank: prev ? prev.rank : '', nickChanged, rankChanged, isCurrent: false });
+    if (isFirst || nickChanged) {
+      out.push({ date: r.date, nick: r.nick, isFirst, prevNick: prev ? prev.nick : '', nickChanged, isCurrent: false });
     }
     prev = r;
   });
@@ -874,10 +875,7 @@ function buildHistory(admin) {
 }
 function historyChangeText(h) {
   if (h.isFirst) return 'первое появление в архиве';
-  const parts = [];
-  if (h.nickChanged) parts.push(`ник: ${h.prevNick} → ${h.nick}`);
-  if (h.rankChanged) parts.push(`ранг: ${h.prevRank} → ${h.rank}`);
-  return parts.join(' · ');
+  return `ник: ${h.prevNick} → ${h.nick}`;
 }
 
 /* ============================================================
@@ -895,7 +893,7 @@ function renderProfile(steamId) {
   const historyHtml = visibleHistory.map((h, i) => `
     <div class="tl-item">
       <div class="tl-date">${fmtDate(h.date)}${h.isCurrent ? ' · актуально' : ''}</div>
-      <div class="tl-body"><span class="tl-nick">${esc(h.nick)}</span>${rankBadge(h.rank)}</div>
+      <div class="tl-body"><span class="tl-nick">${esc(h.nick)}</span></div>
       <div class="tl-changes">${esc(historyChangeText(h))}</div>
     </div>
   `).join('');
@@ -945,7 +943,6 @@ function renderProfile(steamId) {
   }).join('');
 
   const reportsEmptyHtml = sortedReports.length ? '' : '<div class="roster-empty">Отчётов пока нет</div>';
-  const rankHtml = admin.rank ? rankBadge(admin.rank) : '';
   const metaHtml = admin.count > 0
     ? `<b>${admin.count}</b> ${plural(admin.count, 'отчёт', 'отчёта', 'отчётов')} · последний от <b>${fmtDate(admin.lastDate)}</b>`
     : 'Отчётов пока нет';
@@ -959,7 +956,6 @@ function renderProfile(steamId) {
           <span class="steam-text">${esc(admin.steamId)}</span>
           <span class="copy-icon">${COPY_ICON_SVG}</span>
         </div>
-        <div class="profile-sub">${rankHtml}</div>
         <div class="profile-meta">${metaHtml}</div>
       </div>
     </div>
@@ -1229,11 +1225,23 @@ async function initBackend() {
    ============================================================ */
 function renderRosterModal() {
   const list = $('#rosterList');
+  const q = ($('#rosterSearchInput')?.value || '').toLowerCase().trim();
+
   if (!roster.length) {
     list.innerHTML = '<div class="roster-empty">Состав пуст. Добавьте администратора ниже.</div>';
     return;
   }
-  list.innerHTML = roster.map(r => `
+
+  const filtered = roster.filter(r =>
+    !q || r.nick.toLowerCase().includes(q) || r.steamId.toLowerCase().includes(q)
+  );
+
+  if (!filtered.length) {
+    list.innerHTML = '<div class="roster-empty">Ничего не найдено</div>';
+    return;
+  }
+
+  list.innerHTML = filtered.map(r => `
     <div class="roster-item">
       <div class="roster-item-info">
         <b>${esc(r.nick)}</b>
@@ -1247,6 +1255,8 @@ function renderRosterModal() {
 function openRosterModal() {
   if (!hasValidAuth()) { updateAuthUI(); openLoginModal(openRosterModal); return; }
   $('#rosterModal').hidden = false;
+  const si = $('#rosterSearchInput');
+  if (si) si.value = '';
   renderRosterModal();
 }
 function closeRosterModal() { $('#rosterModal').hidden = true; $('#rosterError').hidden = true; }
@@ -1431,6 +1441,7 @@ function bindAllHandlers() {
   $('#rosterModalClose').addEventListener('click', closeRosterModal);
   $('#rosterCancel').addEventListener('click', closeRosterModal);
   $('#rosterModal').addEventListener('click', e => { if (e.target === $('#rosterModal')) closeRosterModal(); });
+  $('#rosterSearchInput').addEventListener('input', renderRosterModal);
   $('#rosterList').addEventListener('click', e => {
     const btn = e.target.closest('.roster-remove'); if (!btn) return;
     if (!hasValidAuth()) { updateAuthUI(); openLoginModal(openRosterModal); return; }
