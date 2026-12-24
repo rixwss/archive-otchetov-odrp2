@@ -1005,11 +1005,14 @@ const DataStore = {
 
 async function syncRosterNicks() {
   for (const entry of DataStore.roster) {
+    // Если в составе уже есть нормальный ник из импорта (real_name) — не перезаписываем его ником из отчёта
+    if (isValidNick(entry.nick) && !isSteamIdLike(entry.nick) && !isBadNickValue(entry.nick)) continue;
+
     const reps = DataStore.reports.filter(r => r.steamId.toLowerCase() === entry.steamId.toLowerCase());
     if (!reps.length) continue;
     reps.sort((a, b) => sortKey(b).localeCompare(sortKey(a)));
     const latestNick = reps[0].nick;
-    if (latestNick && latestNick !== entry.nick && isValidNick(latestNick) && !isSteamIdLike(entry.nick)) {
+    if (latestNick && latestNick !== entry.nick && isValidNick(latestNick) && !isBadNickValue(latestNick)) {
       entry.nick = latestNick;
       await DataStore.syncRosterNick(entry._id, latestNick);
     }
@@ -1076,13 +1079,25 @@ function buildAdmins() {
     const latest = a.reports[0];
     const rosterEntry = roster.find(r => r.steamId.toLowerCase() === a.steamId.toLowerCase());
     a.rosterNick = rosterEntry ? rosterEntry.nick : '';
-    if (latest) {
-      a.nick = latest.nick; a.rank = latest.rank; a.lastDate = latest.date; a.count = a.reports.length;
-      a.prevNicks = [...new Set(a.reports.map(r => r.nick))].filter(n => n !== latest.nick);
+       if (latest) {
+      const actualNick = (a.rosterNick && isValidNick(a.rosterNick) && !isSteamIdLike(a.rosterNick) && !isBadNickValue(a.rosterNick))
+        ? a.rosterNick
+        : latest.nick;
+
+      a.nick = actualNick;
+      a.rank = latest.rank;
+      a.lastDate = latest.date;
+      a.count = a.reports.length;
+
+      a.prevNicks = [...new Set(a.reports.map(r => r.nick))].filter(n => n && n !== actualNick);
       a.prevRanks = [...new Set(a.reports.map(r => r.rank))].filter(n => n !== latest.rank);
     } else {
-      a.nick = a.rosterNick || a.steamId; a.rank = ''; a.lastDate = ''; a.count = 0;
-      a.prevNicks = []; a.prevRanks = [];
+      a.nick = a.rosterNick || a.steamId;
+      a.rank = '';
+      a.lastDate = '';
+      a.count = 0;
+      a.prevNicks = [];
+      a.prevRanks = [];
     }
     list.push(a);
   });
