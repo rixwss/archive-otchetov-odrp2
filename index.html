@@ -25,7 +25,7 @@
   button, input, textarea, select{font-family:inherit}
   input, textarea, select{max-width:100%}
   button{-webkit-appearance:none;appearance:none}
-  button, .card, .sort-chip, .sort-btn, .steam-copy-row, .roster-remove, .report-delete, .back, .history-toggle, .modal-close{
+  button, .card, .sort-chip, .sort-btn, .steam-copy-row, .roster-remove, .report-delete, .back, .history-toggle, .modal-close, .sync-item{
     -webkit-tap-highlight-color:transparent;touch-action:manipulation;
   }
   body::before{
@@ -205,7 +205,7 @@
   #reportText{width:100%;padding:13px 15px;border-radius:14px;background:rgba(255,255,255,.045);border:1px solid var(--border);color:var(--text);font-size:13.5px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;resize:vertical;min-height:185px;outline:none;line-height:1.6;-webkit-appearance:none;appearance:none}
   #reportText:focus{border-color:rgba(34,211,238,.55);box-shadow:0 0 0 4px rgba(34,211,238,.12)}
   .modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
-  .btn-secondary{padding:10px 18px;border-radius:999px;border:1px solid var(--border);background:rgba(255,255,255,.055);color:var(--text);cursor:pointer;font-size:13.5px;font-family:inherit;font-weight:650}
+  .btn-secondary{padding:10px 18px;border-radius:999px;border:1px solid var(--border);background:rgba(255,255,255,.055);color:var(--text);cursor:pointer;font-size:13.5px;font-family:inherit;font-weight:650;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
   .btn-secondary:hover{border-color:var(--border-2);background:rgba(255,255,255,.1)}
   .btn-primary{padding:10px 20px;border-radius:999px;border:none;cursor:pointer;background:linear-gradient(135deg,#22d3ee,#60a5fa);color:#fff;font-size:13.5px;font-family:inherit;font-weight:700;box-shadow:0 8px 24px rgba(34,211,238,.38)}
   .btn-primary:hover{filter:brightness(1.08)}
@@ -252,6 +252,35 @@
   .roster-add-row{display:flex;gap:8px;flex-wrap:wrap}
   .roster-add-row input{flex:1;min-width:160px;padding:10px 12px;border-radius:11px;background:rgba(255,255,255,.045);border:1px solid var(--border);color:var(--text);font-size:13px;font-family:inherit;outline:none;-webkit-appearance:none;appearance:none}
   .roster-empty{font-size:13px;color:var(--muted);padding:10px 0}
+
+  .sync-block{margin:0 0 14px;border:1px solid var(--border);border-radius:14px;background:rgba(255,255,255,.025);overflow:hidden}
+  .sync-block summary{padding:11px 13px;cursor:pointer;font-size:13px;font-weight:650;color:#cfe9f7;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;user-select:none}
+  .sync-block summary::-webkit-details-marker{display:none}
+  .sync-block summary::after{content:'▾';color:var(--muted);font-size:12px;transition:transform .2s;flex-shrink:0}
+  .sync-block[open] summary::after{transform:rotate(180deg)}
+  .sync-body{padding:0 13px 13px;display:flex;flex-direction:column;gap:9px}
+  .sync-actions-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .sync-hint{font-size:11.5px;color:var(--muted)}
+  .sync-textarea{width:100%;padding:10px 12px;border-radius:11px;background:rgba(255,255,255,.045);border:1px solid var(--border);color:var(--text);font-size:13px;font-family:inherit;outline:none;resize:vertical;min-height:68px}
+  .sync-textarea:focus{border-color:rgba(34,211,238,.55);box-shadow:0 0 0 4px rgba(34,211,238,.12)}
+  .sync-status{font-size:12.5px;color:#bae6fd;background:rgba(34,211,238,.08);border:1px solid rgba(34,211,238,.25);border-radius:10px;padding:8px 10px;line-height:1.45;overflow-wrap:anywhere}
+  .sync-status.err{color:#fecaca;background:rgba(248,113,113,.10);border-color:rgba(248,113,113,.35)}
+  .sync-status a{color:#9ee7f5;text-decoration:underline}
+  .sync-preview{max-height:180px;overflow-y:auto;display:flex;flex-direction:column;gap:5px;padding-right:3px;overscroll-behavior:contain}
+  .sync-item{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:9px;background:rgba(255,255,255,.04);border:1px solid var(--border);font-size:12.5px;cursor:pointer;min-width:0}
+  .sync-item input{accent-color:#22d3ee;flex-shrink:0}
+  .sync-item .si-nick{color:#fff;font-weight:650;overflow-wrap:anywhere;min-width:0}
+  .sync-item .si-steam{color:var(--muted);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;margin-left:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sync-item .si-state{font-size:10px;color:#bae6fd;background:rgba(34,211,238,.12);border:1px solid rgba(34,211,238,.35);padding:1px 7px;border-radius:999px;flex-shrink:0;white-space:nowrap}
+  .sync-item.is-same .si-state{color:#9fb3c8;background:rgba(148,163,184,.12);border-color:rgba(148,163,184,.3)}
+  .sync-auto{display:flex;align-items:center;gap:8px;font-size:12px;color:#cfe9f7;cursor:pointer;user-select:none;padding:2px 0}
+  .sync-auto input{accent-color:#22d3ee;width:16px;height:16px;flex-shrink:0}
+  .sync-debug-wrap{margin-top:6px;border:1px solid var(--border);border-radius:10px;overflow:hidden}
+  .sync-debug-wrap summary{padding:7px 10px;font-size:11.5px;color:var(--muted);cursor:pointer;list-style:none}
+  .sync-debug-wrap summary::-webkit-details-marker{display:none}
+  .sync-debug-wrap summary::before{content:'▸ ';color:var(--accent-2)}
+  .sync-debug-wrap[open] summary::before{content:'▾ '}
+  .sync-debug{margin:0;padding:8px 10px;background:rgba(0,0,0,.35);border-top:1px solid var(--border);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;line-height:1.45;color:#cfe9f7;white-space:pre-wrap;word-break:break-all;max-height:220px;overflow:auto}
 
   .help-modal{max-width:640px}
   .help-content{max-height:68vh;max-height:min(68vh,68dvh);overflow-y:auto;padding-right:6px;overflow-wrap:anywhere;word-break:break-word;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
@@ -373,6 +402,12 @@
     .roster-add h4{font-size:11px}
     .roster-add-row{gap:7px}
     .roster-add-row input{padding:11px 12px;border-radius:10px}
+    .sync-block summary{padding:10px 12px;font-size:12.5px}
+    .sync-body{padding:0 12px 12px;gap:8px}
+    .sync-actions-row > button, .sync-actions-row > a{flex:1;min-height:40px}
+    .sync-hint{flex-basis:100%}
+    .sync-item{padding:7px 8px}
+    .sync-item .si-steam{max-width:44%}
     .help-content{max-height:60vh;max-height:60dvh;padding-right:4px}
     .help-content h4{font-size:12.5px;margin:14px 0 5px}
     .help-content p{font-size:12.5px;line-height:1.55}
@@ -389,6 +424,7 @@
     .login-modal input[type="password"],
     .roster-search,
     .roster-add-row input,
+    .sync-textarea,
     .date-modal input[type="date"]{font-size:16px}
   }
 
@@ -573,7 +609,7 @@
         <h4>6. Добавление</h4>
         <p>Кнопка «+ Добавить отчёт» видна после входа. Вставьте текст из Discord → «Распарсить» → проверьте → «Сохранить отчёт» → выберите дату.</p>
         <h4>7. Состав</h4>
-        <p>Кнопка «Состав» видна после входа. Внутри есть поиск по нику или STEAMID. Ник в составе автоматически обновляется из самого свежего отчёта.</p>
+        <p>Кнопка «Состав» видна после входа. Внутри — поиск и блок «Импорт из таблицы (Ник + Steam ID)». Импортируются только ранги от Intern до Administrator, ник берётся из <code>real_name</code>. Если API отдаёт 403, нажмите «Открыть API», скопируйте JSON (Ctrl+A → Ctrl+C), вставьте в поле и нажмите «Разобрать вставленное».</p>
         <h4>8. Вход</h4>
         <p>Нужен для редактирования состава и добавления отчётов. Доступ сохраняется до выхода.</p>
       </div>
@@ -591,6 +627,34 @@
       <button class="modal-close" id="rosterModalClose" aria-label="Закрыть">✕</button>
     </div>
     <div class="modal-body">
+      <details class="sync-block" id="syncBlock">
+        <summary>Импорт из таблицы (Ник + Steam ID)</summary>
+        <div class="sync-body">
+          <input id="syncUrlInput" class="roster-search" type="text" value="https://admin.unionteams.ru/api/v2/admins/list/2" placeholder="URL JSON API…" autocomplete="off" />
+          <div class="sync-actions-row">
+            <button class="btn-secondary" id="syncFetchBtn" type="button">Загрузить по ссылке</button>
+            <a class="btn-secondary" id="syncOpenApiLink" href="https://admin.unionteams.ru/api/v2/admins/list/2" target="_blank" rel="noopener">Открыть API</a>
+            <span class="sync-hint">Если ссылка отдаёт 403 (защита сайта), нажмите «Открыть API», скопируйте JSON (Ctrl+A → Ctrl+C) и вставьте в поле ниже.</span>
+          </div>
+          <label class="sync-auto">
+            <input type="checkbox" id="syncAutoToggle" />
+            Автоматически загружать и применять при открытии «Состава»
+          </label>
+          <textarea id="syncTextInput" class="sync-textarea" rows="3" placeholder="Вставьте сюда JSON из API (Ctrl+V) или скопированную таблицу…"></textarea>
+          <input type="hidden" id="syncHtmlBuffer" />
+          <div class="sync-actions-row">
+            <button class="btn-secondary" id="syncParseBtn" type="button">Разобрать вставленное</button>
+            <button class="btn-primary" id="syncApplyBtn" type="button" disabled>Добавить в состав</button>
+          </div>
+          <div id="syncStatus" class="sync-status" hidden></div>
+          <details class="sync-debug-wrap" id="syncDebugWrap" hidden>
+            <summary>Сырой пример JSON (первые 2 объекта)</summary>
+            <pre id="syncDebug" class="sync-debug"></pre>
+          </details>
+          <div id="syncPreview" class="sync-preview" hidden></div>
+        </div>
+      </details>
+
       <input id="rosterSearchInput" class="roster-search" type="text" placeholder="Поиск по нику или STEAMID…" autocomplete="off" />
       <div class="roster-list" id="rosterList"></div>
       <div class="roster-add" id="rosterAddBlock">
@@ -659,7 +723,8 @@ const SUPABASE_URL = 'https://yjolkkfoodhmpvrsgcvn.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_9khEbqbvuxmRnEvHdTqRVA_hS3QI5al';
 
 const VALID_RANKS = ['Intern', 'Moderator', 'Operator', 'Administrator'];
-const LS_DATA_KEY = 'reportsArchiveData_v1';
+const LS_AUTO_SYNC_KEY = 'rosterAutoSync_v1';
+const LS_SYNC_CACHE_KEY = 'rosterSyncCache_v1';
 
 let REPORTS = [];
 let roster = [];
@@ -703,6 +768,39 @@ const normalizeRank = s => {
   return map[t] || '';
 };
 
+function isExplicitInvalidRank(raw) {
+  const s = String(raw ?? '').trim().toLowerCase();
+  if (!s) return false;
+  if (/(куратор|судо|ассистент|зам|заместител|главн|старш|ст\.|гл\.|владелец|основател|наборщик|следящ|разработчик|тестер|ютубер|директор|руковод|curator|assistant|deputy|senior|chief|head|owner|founder|developer|tester|recruiter|observer)/i.test(s)) {
+    return true;
+  }
+  if (/^(мл\.?\s*модератор|младший\s+модератор|мл\.?\s*администратор|младший\s+администратор)$/i.test(s)) return true;
+  return false;
+}
+
+/* Строгая проверка ранга для импорта (только Intern..Administrator включительно) */
+function normalizeRankStrict(raw) {
+  if (raw === undefined || raw === null) return '';
+  let s = String(raw).trim();
+  if (!s) return '';
+  s = s.replace(/[*_~`|"'<>]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
+
+  if (isExplicitInvalidRank(s)) return '';
+
+  let cleaned = s
+    .replace(/\((?:дневн|ночн|общ)[^)]*\)/gi, ' ')
+    .replace(/\b(?:дневн\w*|ночн\w*)\b/gi, ' ')
+    .replace(/\s+/g, ' ').trim();
+
+  const map = {
+    'intern': 'Intern', 'стажёр': 'Intern', 'стажер': 'Intern', 'интерн': 'Intern',
+    'moderator': 'Moderator', 'модератор': 'Moderator', 'мод': 'Moderator',
+    'operator': 'Operator', 'оператор': 'Operator', 'оп': 'Operator',
+    'administrator': 'Administrator', 'администратор': 'Administrator', 'админ': 'Administrator', 'admin': 'Administrator'
+  };
+  return map[cleaned] || '';
+}
+
 function hasContent(v) {
   const t = String(v ?? '').replace(/[*_~`|]/g, '').trim();
   return t ? /[A-Za-zА-Яа-яЁё0-9]/.test(t) : false;
@@ -740,6 +838,86 @@ function plural(n, one, few, many) {
   if (m10 === 1 && m100 !== 11) return one;
   if (m10 >= 2 && m10 <= 4 && (m100 < 10 || m100 >= 20)) return few;
   return many;
+}
+
+/* ============================================================
+   ОЧИСТКА И ВАЛИДАЦИЯ НИКОВ
+   ============================================================ */
+function isHtmlLike(s) {
+  if (!s) return false;
+  const t = String(s);
+  return /<!--StartFragment-->|<div\b|<span\b|class\s*=\s*["']|style\s*=\s*["']|<\/div>/i.test(t) || t.length > 80;
+}
+
+function isHexLike(s) {
+  if (!s) return false;
+  const t = String(s).trim();
+  if (/^[a-f0-9]{16,}$/i.test(t)) return true;
+  if (/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(t)) return true;
+  if (/^[A-Za-z0-9_-]{20,}$/.test(t) && !/\s/.test(t) && !/[А-Яа-яЁё]/.test(t) && /[0-9]/.test(t) && /[A-Za-z]/.test(t)) return true;
+  return false;
+}
+
+function isSteamIdLike(s) {
+  if (!s) return false;
+  const t = String(s).trim();
+  return /^STEAM_[0-5]:[01]:\d+$/i.test(t) || /^7656\d{13}$/.test(t);
+}
+
+function cleanNickText(raw) {
+  let s = String(raw ?? '');
+  if (!s) return '';
+  s = s.replace(/<!--[\s\S]*?-->/g, ' ');
+  if (/<[^>]+>/.test(s)) {
+    const tmp = document.createElement('div');
+    tmp.innerHTML = s;
+    s = tmp.textContent || '';
+  } else {
+    const ta = document.createElement('textarea');
+    ta.innerHTML = s;
+    s = ta.value;
+  }
+  s = s.replace(/\*/g, ''); // убираем * из real_name
+  s = s.replace(/\s+/g, ' ').trim();
+  return s;
+}
+
+function isValidNick(nick) {
+  if (!nick) return false;
+  const t = String(nick).trim();
+  if (t.length < 1 || t.length > 48) return false;
+  if (/<|>|<!--|class=|style=|StartFragment/i.test(t)) return false;
+  if (isHexLike(t) || isSteamIdLike(t)) return false;
+  return true;
+}
+
+function isBadNickValue(s) {
+  if (!s) return true;
+  const t = String(s).trim();
+  if (isSteamIdLike(t)) return true;
+  if (/^\d+$/.test(t)) return true;
+  if (/^(active|inactive|frozen|мороз|отпуск|активен|неактивен|true|false|null|none|нет|да)$/i.test(t)) return true;
+  if (/^(intern|moderator|operator|administrator|admin|стажёр|стажер|модератор|оператор|администратор|куратор|судо-куратор|ассистент|наборщик|следящий|ночной|дневной|отдел|должность)$/i.test(t)) return true;
+  return false;
+}
+
+/* ============================================================
+   КЭШ ИМПОРТА
+   ============================================================ */
+function saveSyncCache(rawText) {
+  try {
+    if (!rawText) return;
+    localStorage.setItem(LS_SYNC_CACHE_KEY, JSON.stringify({ ts: Date.now(), raw: String(rawText) }));
+  } catch {}
+}
+function readSyncCache() {
+  try {
+    const s = localStorage.getItem(LS_SYNC_CACHE_KEY);
+    if (!s) return null;
+    const obj = JSON.parse(s);
+    if (obj && typeof obj.raw === 'string') return obj;
+  } catch {}
+  return null;
 }
 
 /* ============================================================
@@ -805,6 +983,13 @@ const DataStore = {
     return true;
   },
 
+  async updateRosterNick(rosterId, newNick) {
+    if (!this.supabase) return false;
+    const { error } = await this.supabase.from('roster').update({ nick: newNick }).eq('id', Number(rosterId));
+    if (error) { console.error('updateRosterNick:', error); return false; }
+    return true;
+  },
+
   async removeRoster(id) {
     if (!this.supabase) return false;
     const { error } = await this.supabase.from('roster').delete().eq('id', Number(id));
@@ -824,12 +1009,52 @@ async function syncRosterNicks() {
     if (!reps.length) continue;
     reps.sort((a, b) => sortKey(b).localeCompare(sortKey(a)));
     const latestNick = reps[0].nick;
-    if (latestNick && latestNick !== entry.nick) {
+    if (latestNick && latestNick !== entry.nick && isValidNick(latestNick) && !isSteamIdLike(entry.nick)) {
       entry.nick = latestNick;
       await DataStore.syncRosterNick(entry._id, latestNick);
     }
   }
   roster = DataStore.roster;
+}
+
+async function repairBrokenRoster() {
+  let changed = false;
+  const cache = readSyncCache();
+  let cacheItems = [];
+  if (cache && cache.raw) {
+    try {
+      cacheItems = syncParsePlainText(cache.raw);
+    } catch {}
+  }
+
+  for (const entry of DataStore.roster) {
+    const nickStr = String(entry.nick || '');
+    const broken = isHtmlLike(nickStr) || isHexLike(nickStr) || isSteamIdLike(nickStr);
+    if (!broken) continue;
+
+    let newNick = '';
+    if (cacheItems.length) {
+      const match = cacheItems.find(p => p.steamId.toLowerCase() === String(entry.steamId).toLowerCase());
+      if (match && isValidNick(match.nick)) newNick = match.nick;
+    }
+
+    if (!newNick && isHtmlLike(nickStr)) {
+      const parsed = parseAdminSiteHtml(nickStr);
+      const match = parsed.find(p => p.steamId.toLowerCase() === String(entry.steamId).toLowerCase());
+      if (match && isValidNick(match.nick)) newNick = match.nick;
+      if (!newNick) {
+        const cleaned = cleanNickText(nickStr);
+        if (isValidNick(cleaned) && !isBadNickValue(cleaned)) newNick = cleaned;
+      }
+    }
+
+    if (newNick && newNick !== entry.nick) {
+      entry.nick = newNick;
+      await DataStore.updateRosterNick(entry._id, newNick);
+      changed = true;
+    }
+  }
+  if (changed) roster = DataStore.roster;
 }
 
 /* ============================================================
@@ -1316,6 +1541,7 @@ function submitLogin() {
 async function loadAllData() {
   try {
     await DataStore.load();
+    await repairBrokenRoster();
     await syncRosterNicks();
     admins = buildAdmins();
     dataLoaded = true;
@@ -1348,7 +1574,7 @@ function subscribeToChanges() {
 }
 
 /* ============================================================
-   ИНИЦИАЛИЗАЦИЯ БЭКЕНДА (с резервным CDN)
+   ИНИЦИАЛИЗАЦИЯ БЭКЕНДА
    ============================================================ */
 function loadSupabaseSDK() {
   if (window.supabase) return Promise.resolve();
@@ -1418,311 +1644,1046 @@ function renderRosterModal() {
   `).join('');
 }
 
+function isAutoSyncEnabled() {
+  try { return localStorage.getItem(LS_AUTO_SYNC_KEY) === '1'; } catch { return false; }
+}
+function setAutoSyncEnabled(v) {
+  try { localStorage.setItem(LS_AUTO_SYNC_KEY, v ? '1' : '0'); } catch {}
+}
+
 function openRosterModal() {
   if (!hasValidAuth()) { updateAuthUI(); openLoginModal(openRosterModal); return; }
   $('#rosterModal').hidden = false;
   const si = $('#rosterSearchInput');
   if (si) si.value = '';
+  resetSyncUI();
+  $('#syncAutoToggle').checked = isAutoSyncEnabled();
   renderRosterModal();
+
+  if (isAutoSyncEnabled()) {
+    const url = ($('#syncUrlInput').value || '').trim();
+    if (url) {
+      syncLoadFromUrl(url, { autoApply: true });
+    }
+  }
 }
 function closeRosterModal() { $('#rosterModal').hidden = true; $('#rosterError').hidden = true; }
 
 /* ============================================================
-   БЛОКИРОВКА СКРОЛЛА ФОНА ПРИ ОТКРЫТОЙ МОДАЛКЕ
+   ИМПОРТ СОСТАВА ИЗ ТАБЛИЦЫ / API
    ============================================================ */
-function initModalScrollLock() {
-  const ids = ['#modalOverlay', '#dateModal', '#helpModal', '#rosterModal', '#loginModal', '#deleteModal'];
-  const els = ids.map(id => $(id)).filter(Boolean);
-  if (!els.length || typeof MutationObserver === 'undefined') return;
+let syncItems = [];
 
-  const update = () => {
-    const anyOpen = els.some(el => !el.hidden);
-    document.body.classList.toggle('modal-open', anyOpen);
-  };
+function setSyncStatus(html, isErr) {
+  const el = $('#syncStatus');
+  el.innerHTML = html;
+  el.classList.toggle('err', !!isErr);
+  el.hidden = false;
+}
 
-  const obs = new MutationObserver(update);
-  els.forEach(el => obs.observe(el, { attributes: true, attributeFilter: ['hidden'] }));
-  update();
+function setSyncDebug(obj) {
+  const wrap = $('#syncDebugWrap');
+  const pre = $('#syncDebug');
+  if (!wrap || !pre) return;
+  if (!obj) { wrap.hidden = true; pre.textContent = ''; return; }
+  try {
+    pre.textContent = JSON.stringify(obj, null, 2);
+    wrap.hidden = false;
+  } catch {
+    pre.textContent = String(obj);
+    wrap.hidden = false;
+  }
+}
+
+function resetSyncUI() {
+  syncItems = [];
+  $('#syncStatus').hidden = true;
+  $('#syncPreview').hidden = true;
+  $('#syncPreview').innerHTML = '';
+  $('#syncTextInput').value = '';
+  $('#syncHtmlBuffer').value = '';
+  $('#syncApplyBtn').disabled = true;
+  setSyncDebug(null);
+  const url = $('#syncUrlInput').value.trim();
+  if (url) $('#syncOpenApiLink').href = url;
+}
+
+function dedupeItems(items) {
+  const map = new Map();
+  for (const it of items) {
+    if (!it || !it.steamId) continue;
+    const k = String(it.steamId).trim().toLowerCase();
+    const clean = cleanNickText(it.nick);
+    if (!isValidNick(clean) || isBadNickValue(clean)) continue;
+    if (!map.has(k)) map.set(k, { nick: clean, steamId: String(it.steamId).trim() });
+    else if (clean && clean !== it.steamId) {
+      const cur = map.get(k);
+      if (cur.nick === it.steamId) cur.nick = clean;
+    }
+  }
+  return [...map.values()];
 }
 
 /* ============================================================
-   ПРИВЯЗКА ОБРАБОТЧИКОВ
+   РЕКУРСИВНЫЙ ПАРСЕР JSON СОСТАВА
    ============================================================ */
-function bindAllHandlers() {
-  let pendingSaveData = null;
+const RANK_P1_KEYS = new Set([
+  'rank','rang','rankname','rangname','post','position','postname',
+  'должность','ранг','звание',
+  'adminrank','adminrang','adminpost','siterank','siterang','sitepost',
+  'ranktitle','rangtitle','posttitle'
+]);
+const RANK_P2_KEYS = new Set([
+  'role','rolename','department','отдел','group','adminrole','siterole','typename'
+]);
+const RANK_ID_KEYS = new Set(['rankid','postid','roleid','departmentid','positionid']);
 
-  $('#rosterBtn').addEventListener('click', openRosterModal);
-  $('#helpBtn').addEventListener('click', () => $('#helpModal').hidden = false);
-  $('#authBtn').addEventListener('click', () => {
-    if (hasValidAuth()) {
-      openConfirmModal(
-        'Выйти из аккаунта?',
-        'Кнопки «Состав» и «+ Добавить отчёт» будут скрыты.',
-        'Выйти',
-        () => {
-          revokeAuth();
-          updateAuthUI();
-          if (!$('#rosterModal').hidden) closeRosterModal();
-          if (!$('#modalOverlay').hidden) closeModalById('#modalOverlay');
-          toast('Вы вышли из аккаунта');
+const REAL_NAME_KEYS_RE = /^(?:real[_\s-]*name|realname|реальное[_\s-]*имя|фио|имя[_\s-]*игрока?)$/i;
+const SITE_NICK_KEYS_RE = /^(?:nick|ник|никнейм|site_nick|site_name|display_name)$/i;
+const STEAM_NICK_KEYS_RE = /^(?:nickname|personaname|persona_name|steam_nick|steam_name|steam_nickname|static_nickname)$/i;
+
+function buildRankIdMap(root) {
+  const map = new Map();
+
+  function addFromCollection(coll) {
+    if (Array.isArray(coll)) {
+      for (const item of coll) {
+        if (item && typeof item === 'object') {
+          const id = item.id ?? item._id ?? item.value ?? item.key;
+          const name = item.name ?? item.title ?? item.label ?? item.display_name ?? item.rank ?? item.post ?? item.role;
+          if ((typeof id === 'string' || typeof id === 'number') && typeof name === 'string' && name.trim()) {
+            map.set(String(id).trim().toLowerCase(), name.trim());
+          }
         }
-      );
-    } else {
-      openLoginModal(() => {});
+      }
+    } else if (coll && typeof coll === 'object') {
+      for (const [sk, sv] of Object.entries(coll)) {
+        if (typeof sv === 'string' && sv.trim() && /^\d+$/.test(sk)) {
+          map.set(sk.toLowerCase(), sv.trim());
+        } else if (sv && typeof sv === 'object') {
+          const id = sv.id ?? sv._id;
+          const name = sv.name ?? sv.title ?? sv.label ?? sv.display_name;
+          if ((typeof id === 'string' || typeof id === 'number') && typeof name === 'string' && name.trim()) {
+            map.set(String(id).trim().toLowerCase(), name.trim());
+          }
+        }
+      }
     }
+  }
+
+  function scan(node, depth = 0) {
+    if (!node || typeof node !== 'object' || depth > 4) return;
+    if (Array.isArray(node)) {
+      for (const item of node) scan(item, depth + 1);
+      return;
+    }
+    for (const [k, v] of Object.entries(node)) {
+      if (!v || typeof v !== 'object') continue;
+      if (/^(?:ranks|roles|posts|positions|departments|groups|должности|ранги)$/i.test(k) ||
+          /rank|role|post|position|department|group|должност/i.test(k)) {
+        if (Array.isArray(v) || (typeof v === 'object' && !('real_name' in v) && !('steam_id' in v) && !('steamid' in v) && !('steam' in v))) {
+          addFromCollection(v);
+        }
+      }
+      scan(v, depth + 1);
+    }
+  }
+  scan(root, 0);
+  return map;
+}
+
+function resolveRankValue(val, rankIdMap) {
+  if (val === null || val === undefined) return { status: 'empty' };
+  if (Array.isArray(val)) {
+    let anyInvalid = false;
+    for (const item of val) {
+      const r = resolveRankValue(item, rankIdMap);
+      if (r.status === 'valid') return r;
+      if (r.status === 'invalid') anyInvalid = true;
+    }
+    return anyInvalid ? { status: 'invalid' } : { status: 'empty' };
+  }
+  if (typeof val === 'object') {
+    for (const idKey of ['id', '_id', 'value', 'key', 'rank_id', 'post_id', 'role_id']) {
+      if (val[idKey] !== undefined && val[idKey] !== null && typeof val[idKey] !== 'object') {
+        const idStr = String(val[idKey]).trim().toLowerCase();
+        if (rankIdMap && rankIdMap.has(idStr)) {
+          const mapped = rankIdMap.get(idStr);
+          const nr = normalizeRankStrict(mapped);
+          if (nr) return { status: 'valid', rank: nr };
+          if (isExplicitInvalidRank(mapped)) return { status: 'invalid' };
+        }
+      }
+    }
+    for (const nk of ['name', 'title', 'label', 'value', 'display_name', 'displayname', 'display', 'text', 'название', 'rank', 'role', 'post', 'должность']) {
+      if (val[nk] !== undefined && val[nk] !== null && typeof val[nk] !== 'object') {
+        const r = resolveRankValue(val[nk], rankIdMap);
+        if (r.status !== 'empty') return r;
+      }
+    }
+    return { status: 'empty' };
+  }
+
+  let s = String(val).trim();
+  if (!s) return { status: 'empty' };
+  if (rankIdMap && rankIdMap.has(s.toLowerCase())) {
+    s = rankIdMap.get(s.toLowerCase());
+  }
+  const nr = normalizeRankStrict(s);
+  if (nr) return { status: 'valid', rank: nr };
+  if (isExplicitInvalidRank(s)) return { status: 'invalid' };
+  return { status: 'unknown' };
+}
+
+function findRankDeep(obj, rankIdMap, depth = 0) {
+  if (!obj || typeof obj !== 'object' || depth > 5) return '';
+  let p1Valid = '';
+  let p1Invalid = false;
+  let p2Valid = '';
+  let p2Invalid = false;
+  let idValid = '';
+  let idInvalid = false;
+  let fallbackValid = '';
+  let fallbackInvalid = false;
+
+  const handleRes = (res, tier) => {
+    if (!res || res.status === 'empty' || res.status === 'unknown') return;
+    if (res.status === 'valid') {
+      if (tier === 1 && !p1Valid) p1Valid = res.rank;
+      else if (tier === 2 && !p2Valid) p2Valid = res.rank;
+      else if (tier === 0 && !idValid) idValid = res.rank;
+    } else if (res.status === 'invalid') {
+      if (tier === 1) p1Invalid = true;
+      else if (tier === 2) p2Invalid = true;
+      else if (tier === 0) idInvalid = true;
+    }
+  };
+
+  const skipFallbackKeyRe = /(name|nick|ник|real|фио|login|user|steam|uuid|guid|token|hash|date|time|status|state|vacation|salary|ticket)/i;
+
+  const visit = (node, d) => {
+    if (!node || typeof node !== 'object' || d > 5) return;
+
+    if (Array.isArray(node)) {
+      for (const item of node) {
+        if (item && typeof item === 'object') {
+          visit(item, d + 1);
+        } else if (typeof item === 'string' || typeof item === 'number') {
+          const raw = String(item).trim();
+          if (!raw) continue;
+          const r = normalizeRankStrict(raw);
+          if (r) fallbackValid = fallbackValid || r;
+          else if (isExplicitInvalidRank(raw)) fallbackInvalid = true;
+        }
+      }
+      return;
+    }
+
+    for (const [k, v] of Object.entries(node)) {
+      if (/^(tickets|salary|warning|vacation|permissions|stats)$/i.test(k)) continue;
+      const nk = k.toLowerCase().replace(/[\s_-]/g, '');
+      let handled = false;
+
+      if (RANK_P1_KEYS.has(nk)) {
+        handleRes(resolveRankValue(v, rankIdMap), 1);
+        handled = true;
+      } else if (RANK_P2_KEYS.has(nk)) {
+        handleRes(resolveRankValue(v, rankIdMap), 2);
+        handled = true;
+      } else if (RANK_ID_KEYS.has(nk)) {
+        handleRes(resolveRankValue(v, rankIdMap), 0);
+        handled = true;
+      }
+
+      if (v && typeof v === 'object') {
+        visit(v, d + 1);
+      } else if (!handled && !skipFallbackKeyRe.test(k)) {
+        const raw = String(v ?? '').trim();
+        if (!raw) continue;
+        const r = normalizeRankStrict(raw);
+        if (r) fallbackValid = fallbackValid || r;
+        else if (isExplicitInvalidRank(raw)) fallbackInvalid = true;
+      }
+    }
+  };
+
+  visit(obj, depth);
+
+  if (p1Valid) return p1Valid;
+  if (p1Invalid) return '__INVALID__';
+  if (idValid) return idValid;
+  if (p2Valid) return p2Valid;
+  if (fallbackValid) return fallbackValid;
+  if (idInvalid || p2Invalid || fallbackInvalid) return '__INVALID__';
+  return '';
+}
+
+function findRealNameDeep(obj, depth = 0) {
+  if (!obj || typeof obj !== 'object' || depth > 6) return '';
+  let fallbackNick = '';
+
+  if (!Array.isArray(obj)) {
+    // 1. real_name (главный приоритет)
+    for (const [k, v] of Object.entries(obj)) {
+      if (v !== null && typeof v !== 'object' && REAL_NAME_KEYS_RE.test(k)) {
+        const clean = cleanNickText(v);
+        if (clean && isValidNick(clean) && !isSteamIdLike(clean) && !isBadNickValue(clean)) {
+          return clean;
+        }
+      }
+    }
+    // 2. Запасной вариант — сайтовый ник (НО НЕ Steam-профиль!)
+    for (const [k, v] of Object.entries(obj)) {
+      if (v !== null && typeof v !== 'object' && SITE_NICK_KEYS_RE.test(k) && !STEAM_NICK_KEYS_RE.test(k)) {
+        const clean = cleanNickText(v);
+        if (clean && isValidNick(clean) && !isSteamIdLike(clean) && !isBadNickValue(clean)) {
+          fallbackNick = fallbackNick || clean;
+        }
+      }
+    }
+  }
+
+  for (const [k, v] of Object.entries(obj)) {
+    if (!v || typeof v !== 'object') continue;
+    if (/^(tickets|salary|warning|vacation|permissions|stats)$/i.test(k)) continue;
+    if (Array.isArray(v)) {
+      for (const item of v) {
+        if (item && typeof item === 'object') {
+          const found = findRealNameDeep(item, depth + 1);
+          if (found) return found;
+        }
+      }
+    } else {
+      const found = findRealNameDeep(v, depth + 1);
+      if (found) return found;
+    }
+  }
+  return fallbackNick;
+}
+
+function findSteamIdDeep(obj, depth = 0) {
+  if (!obj || typeof obj !== 'object' || depth > 5) return '';
+  const steamRe = /STEAM_[0-5]:[01]:\d+|7656\d{13}/i;
+  let fallback = '';
+
+  if (!Array.isArray(obj)) {
+    for (const [k, v] of Object.entries(obj)) {
+      if (v !== null && typeof v !== 'object' && /steam/i.test(k)) {
+        const m = String(v).match(steamRe);
+        if (m) return m[0];
+      }
+    }
+    for (const v of Object.values(obj)) {
+      if (v !== null && typeof v !== 'object') {
+        const s = String(v).trim();
+        const m = s.match(steamRe);
+        if (m && s.length <= 40) {
+          fallback = fallback || m[0];
+        }
+      }
+    }
+    if (fallback) return fallback;
+  }
+
+  for (const [k, v] of Object.entries(obj)) {
+    if (!v || typeof v !== 'object') continue;
+    if (/^(tickets|salary|warning|vacation|permissions|stats|history|logs)$/i.test(k)) continue;
+    const found = findSteamIdDeep(v, depth + 1);
+    if (found) return found;
+  }
+  return '';
+}
+
+function syncExtractDeep(root) {
+  const rankIdMap = buildRankIdMap(root);
+  const bestBySteam = new Map();
+
+  function register(steamId, nick) {
+    if (!steamId || !nick) return;
+    const clean = cleanNickText(nick);
+    if (!isValidNick(clean) || isBadNickValue(clean)) return;
+    const key = String(steamId).trim().toLowerCase();
+    if (!bestBySteam.has(key)) {
+      bestBySteam.set(key, { steamId: String(steamId).trim(), nick: clean });
+    } else {
+      bestBySteam.get(key).nick = clean;
+    }
+  }
+
+  function processAdminObject(obj) {
+    if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return;
+    const steamId = findSteamIdDeep(obj);
+    if (!steamId) return;
+
+    const rank = findRankDeep(obj, rankIdMap);
+    if (!rank || rank === '__INVALID__' || !VALID_RANKS.includes(rank)) return;
+
+    const realName = findRealNameDeep(obj);
+    if (!realName) return;
+
+    register(steamId, realName);
+  }
+
+  function collect(node, depth = 0) {
+    if (!node || typeof node !== 'object' || depth > 6) return;
+
+    if (Array.isArray(node)) {
+      let processedAny = false;
+      for (const item of node) {
+        if (item && typeof item === 'object' && !Array.isArray(item)) {
+          if (findSteamIdDeep(item)) {
+            processAdminObject(item);
+            processedAny = true;
+          }
+        }
+      }
+      if (processedAny) return;
+
+      for (const item of node) {
+        if (item && typeof item === 'object') collect(item, depth + 1);
+      }
+      return;
+    }
+
+    if (depth > 0 && findSteamIdDeep(node) && (findRealNameDeep(node) || findRankDeep(node, rankIdMap))) {
+      processAdminObject(node);
+      return;
+    }
+
+    for (const [k, v] of Object.entries(node)) {
+      if (!v || typeof v !== 'object') continue;
+      if (/^(tickets|salary|warning|vacation|permissions|stats|history|logs)$/i.test(k)) continue;
+      collect(v, depth + 1);
+    }
+  }
+
+  collect(root, 0);
+  return [...bestBySteam.values()];
+}
+
+/* Совместимость */
+const extractSteamIdFromObject = findSteamIdDeep;
+
+/* ============================================================
+   HTML / ТЕКСТОВЫЙ ПАРСЕР СОСТАВА
+   ============================================================ */
+function parseAdminSiteHtml(html) {
+  const items = [];
+  if (!html) return items;
+  const doc = new DOMParser().parseFromString(String(html), 'text/html');
+  const steamRe = /STEAM_[0-5]:[01]:\d+|7656\d{13}/i;
+
+  doc.querySelectorAll('table').forEach(table => {
+    const rows = [...table.querySelectorAll('tr')];
+    if (!rows.length) return;
+    let nickIdx = -1, steamIdx = -1, rankIdx = -1, realNameIdx = -1;
+    for (let r = 0; r < Math.min(3, rows.length); r++) {
+      const cells = [...rows[r].querySelectorAll('th,td')].map(c => c.textContent.replace(/\s+/g,' ').trim().toLowerCase());
+      cells.forEach((t, idx) => {
+        if (/real[\s_-]*name|фио|реальное имя/.test(t) && realNameIdx < 0) realNameIdx = idx;
+        if (/ник/.test(t) && nickIdx < 0) nickIdx = idx;
+        if (/steam/.test(t) && steamIdx < 0) steamIdx = idx;
+        if (/ранг|должност|роль|пост|rank|role|post/.test(t) && rankIdx < 0) rankIdx = idx;
+      });
+      if (nickIdx >= 0 || steamIdx >= 0 || rankIdx >= 0 || realNameIdx >= 0) break;
+    }
+    rows.forEach((row, rIdx) => {
+      const cells = [...row.querySelectorAll('td,th')].map(c => c.textContent.replace(/\s+/g,' ').trim());
+      if (!cells.length) return;
+      const joined = cells.join(' ');
+      if (!steamRe.test(joined)) return;
+      if (rIdx < 3 && cells.some(c => /ник|steam|ранг|должност/i.test(c))) return;
+
+      const rankRaw = rankIdx >= 0 && cells[rankIdx] ? cells[rankIdx] : '';
+      let rank = normalizeRankStrict(rankRaw);
+      if (!rank) {
+        for (const c of cells) {
+          const rr = normalizeRankStrict(c);
+          if (rr) { rank = rr; break; }
+        }
+      }
+      if (!rank || !VALID_RANKS.includes(rank)) return;
+
+      let steamId = '';
+      if (steamIdx >= 0 && cells[steamIdx]) {
+        const m = cells[steamIdx].match(steamRe);
+        if (m) steamId = m[0];
+      }
+      if (!steamId) {
+        for (const cell of cells) {
+          const m = cell.match(steamRe);
+          if (m) { steamId = m[0]; break; }
+        }
+      }
+      if (!steamId) return;
+
+      let nick = '';
+      if (realNameIdx >= 0 && cells[realNameIdx] && !steamRe.test(cells[realNameIdx])) {
+        const c = cleanNickText(cells[realNameIdx]);
+        if (isValidNick(c) && !isBadNickValue(c)) nick = c;
+      }
+      if (!nick && nickIdx >= 0 && cells[nickIdx] && !steamRe.test(cells[nickIdx])) {
+        const c = cleanNickText(cells[nickIdx]);
+        if (isValidNick(c) && !isBadNickValue(c)) nick = c;
+      }
+      if (nick) items.push({ nick, steamId });
+    });
   });
-  $('#addBtn').addEventListener('click', () => {
-    if (!hasValidAuth()) { updateAuthUI(); openLoginModal(() => openModalById('#modalOverlay')); return; }
-    openModalById('#modalOverlay');
-    $('#reportText').value = '';
-    $('#parseResult').hidden = true;
-    $('#parseError').hidden = true;
-    $('#saveBtn').disabled = false;
-    setTimeout(() => $('#reportText').focus(), 60);
+
+  if (items.length) return dedupeItems(items);
+
+  const allDivs = [...doc.querySelectorAll('div')];
+  const headerEl = allDivs.find(el => {
+    const txt = el.textContent || '';
+    if (steamRe.test(txt)) return false;
+    if (el.children.length < 2 || el.children.length > 15) return false;
+    const childTexts = [...el.children].map(c => (c.textContent || '').trim().toLowerCase());
+    return childTexts.some(t => /ник|real[\s_-]*name|фио/.test(t)) && childTexts.some(t => /steam/.test(t));
+  });
+
+  let nickCol = -1, steamCol = -1, rankCol = -1, realNameCol = -1;
+  if (headerEl) {
+    [...headerEl.children].forEach((c, idx) => {
+      const t = (c.textContent || '').trim().toLowerCase();
+      if (/real[\s_-]*name|фио|реальное имя/.test(t)) realNameCol = idx;
+      if (/ник/.test(t) && realNameCol !== idx) nickCol = idx;
+      if (/steam/.test(t)) steamCol = idx;
+      if (/ранг|должност|роль|пост|rank|role|post/.test(t)) rankCol = idx;
+    });
+  }
+
+  const allEls = [...doc.querySelectorAll('div, span, td, p')];
+  const steamEls = allEls.filter(el => {
+    if (!steamRe.test(el.textContent || '')) return false;
+    return ![...el.children].some(ch => steamRe.test(ch.textContent || ''));
+  });
+
+  const skipRe = /^(наборщики|следящие|ночной|дневной|активен|мороз|администратор|старший администратор|куратор|судо-куратор|ассистент|выг|пред|отдел|никнейм|steam id|должность|отпуск|дата вступления|дней|дня|дн\.)$/i;
+
+  steamEls.forEach(steamEl => {
+    const m = (steamEl.textContent || '').match(steamRe);
+    if (!m) return;
+    const steamId = m[0];
+
+    let row = steamEl;
+    for (let depth = 0; depth < 6 && row.parentElement; depth++) {
+      const p = row.parentElement;
+      const cnt = (p.textContent.match(new RegExp(steamRe.source, 'gi')) || []).length;
+      if (p.children.length >= 4 && p.children.length <= 15 && cnt === 1) {
+        row = p;
+        break;
+      }
+      row = p;
+    }
+
+    const cells = [...row.children].map(c => (c.textContent || '').replace(/\s+/g, ' ').trim());
+    const sIdx = cells.findIndex(c => steamRe.test(c));
+
+    let rankRaw = '';
+    if (rankCol >= 0 && cells[rankCol]) rankRaw = cells[rankCol];
+    let rank = normalizeRankStrict(rankRaw);
+    if (!rank) {
+      for (const c of cells) {
+        const rr = normalizeRankStrict(c);
+        if (rr) { rank = rr; break; }
+      }
+    }
+    if (!rank || !VALID_RANKS.includes(rank)) return;
+
+    let nick = '';
+    if (realNameCol >= 0 && realNameCol < cells.length && realNameCol !== sIdx && !steamRe.test(cells[realNameCol])) {
+      const cand = cleanNickText(cells[realNameCol]);
+      if (isValidNick(cand) && !skipRe.test(cand) && !isBadNickValue(cand)) nick = cand;
+    }
+    if (!nick && nickCol >= 0 && nickCol < cells.length && nickCol !== sIdx && !steamRe.test(cells[nickCol])) {
+      const cand = cleanNickText(cells[nickCol]);
+      if (isValidNick(cand) && !skipRe.test(cand) && !isBadNickValue(cand)) nick = cand;
+    }
+    if (nick) items.push({ nick, steamId });
+  });
+
+  if (items.length) return dedupeItems(items);
+
+  const bodyText = doc.body ? (doc.body.textContent || '').trim() : '';
+  if (bodyText && /^[\[{]/.test(bodyText)) {
+    try {
+      const json = JSON.parse(bodyText);
+      return dedupeItems(syncExtractDeep(json));
+    } catch {}
+  }
+
+  return dedupeItems(syncParsePlainText(bodyText || String(html)));
+}
+
+function syncParsePlainText(text) {
+  const raw = String(text || '').trim();
+  if (!raw) return [];
+
+  if (/^[\[{]/.test(raw)) {
+    try {
+      let json = JSON.parse(raw);
+      if (typeof json === 'string' && /^[\[{]/.test(json.trim())) {
+        json = JSON.parse(json);
+      }
+      const res = dedupeItems(syncExtractDeep(json));
+      if (res.length) return res;
+    } catch {}
+  }
+
+  if (/<div\b|<span\b|StartFragment/i.test(raw)) {
+    const parsed = parseAdminSiteHtml(raw);
+    if (parsed.length) return parsed;
+  }
+
+  const items = [];
+  const steamReSrc = 'STEAM_[0-5]:[01]:\\d+|7656\\d{13}';
+
+  const chunks = raw.split(/\}\s*,\s*\{|\}\s*\]\s*\[/);
+  for (const chunk of chunks) {
+    if (!chunk) continue;
+    const steamMatch = chunk.match(new RegExp(steamReSrc, 'i'));
+    if (!steamMatch) continue;
+    const steamId = steamMatch[0];
+
+    let nick = '';
+    const rnMatch = chunk.match(/["']real[_\s-]*name["']\s*:\s*["']([^"']+)["']/i);
+    if (rnMatch) {
+      const c = cleanNickText(rnMatch[1]);
+      if (isValidNick(c) && !isBadNickValue(c)) nick = c;
+    }
+    if (!nick) {
+      const nMatch = chunk.match(/["'](?:nick|ник|никнейм)["']\s*:\s*["']([^"']+)["']/i);
+      if (nMatch) {
+        const c = cleanNickText(nMatch[1]);
+        if (isValidNick(c) && !isBadNickValue(c)) nick = c;
+      }
+    }
+    if (!nick) continue;
+
+    let rank = '';
+    const rkMatch = chunk.match(/["'](?:rank|post|position|role|department|должность|ранг|звание)["']\s*:\s*["']([^"']+)["']/i);
+    if (rkMatch) rank = normalizeRankStrict(rkMatch[1]);
+    if (!rank) {
+      const nestedMatch = chunk.match(/["'](?:rank|role|post|position|department)["']\s*:\s*\{[^}]*["'](?:name|title|label|value)["']\s*:\s*["']([^"']+)["'][^}]*\}/i);
+      if (nestedMatch) rank = normalizeRankStrict(nestedMatch[1]);
+    }
+    if (!rank || !VALID_RANKS.includes(rank)) continue;
+
+    items.push({ nick, steamId });
+  }
+
+  if (items.length) return dedupeItems(items);
+
+  const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  let curNick = '', curSteam = '', curRank = '';
+  const pushCur = () => {
+    if (curSteam && curNick && curRank && VALID_RANKS.includes(curRank)) {
+      items.push({ nick: curNick, steamId: curSteam });
+    }
+    curNick = ''; curSteam = ''; curRank = '';
+  };
+
+  for (const line of lines) {
+    if (/real[_\s-]*name\s*[:=]/i.test(line)) {
+      const m = line.match(/real[_\s-]*name\s*[:=]\s*["']?([^"',}]+)/i);
+      if (m) curNick = cleanNickText(m[1]);
+    }
+    if (/nick(?:name)?\s*[:=]/i.test(line) && !curNick) {
+      const m = line.match(/nick(?:name)?\s*[:=]\s*["']?([^"',}]+)/i);
+      if (m) {
+        const c = cleanNickText(m[1]);
+        if (isValidNick(c) && !isBadNickValue(c) && !/steam/i.test(line)) curNick = c;
+      }
+    }
+    if (/steam/i.test(line)) {
+      const m = line.match(new RegExp(steamReSrc, 'i'));
+      if (m) curSteam = m[0];
+    }
+    if (/(rank|role|post|department|должность|ранг)\s*[:=]/i.test(line)) {
+      const m = line.match(/(?:rank|role|post|department|должность|ранг)\s*[:=]\s*["']?([^"',}]+)/i);
+      if (m) {
+        const r = normalizeRankStrict(m[1]);
+        if (r) curRank = r;
+      }
+    }
+    if (curSteam && curNick && curRank) pushCur();
+  }
+  pushCur();
+
+  return dedupeItems(items);
+}
+
+/* ============================================================
+   SYNC UI / APPLY
+   ============================================================ */
+function renderSyncPreview() {
+  const wrap = $('#syncPreview');
+  const applyBtn = $('#syncApplyBtn');
+  if (!syncItems.length) {
+    wrap.hidden = true;
+    wrap.innerHTML = '';
+    applyBtn.disabled = true;
+    return;
+  }
+
+  const existingIds = new Set(roster.map(r => r.steamId.toLowerCase()));
+  const existingBySteam = new Map(roster.map(r => [r.steamId.toLowerCase(), r]));
+
+  wrap.hidden = false;
+  wrap.innerHTML = syncItems.map((it, idx) => {
+    const exists = existingIds.has(it.steamId.toLowerCase());
+    const existing = existingBySteam.get(it.steamId.toLowerCase());
+    const same = exists && existing && existing.nick === it.nick;
+    const stateText = !exists ? 'новый' : (same ? 'в составе' : 'обновить ник');
+    return `
+      <label class="sync-item ${same ? 'is-same' : ''}">
+        <input type="checkbox" data-sync-idx="${idx}" ${same ? '' : 'checked'} />
+        <span class="si-nick">${esc(it.nick)}</span>
+        <span class="si-steam">${esc(it.steamId)}</span>
+        <span class="si-state">${stateText}</span>
+      </label>
+    `;
+  }).join('');
+
+  applyBtn.disabled = false;
+}
+
+async function applySyncItems(itemsToApply) {
+  let added = 0, updated = 0;
+  for (const item of itemsToApply) {
+    if (!item || !item.steamId || !item.nick) continue;
+    const clean = cleanNickText(item.nick);
+    if (!isValidNick(clean) || isBadNickValue(clean)) continue;
+
+    const existing = roster.find(r => r.steamId.toLowerCase() === String(item.steamId).toLowerCase());
+    if (existing) {
+      if (existing.nick !== clean) {
+        const ok = await DataStore.updateRosterNick(existing._id, clean);
+        if (ok) { existing.nick = clean; updated++; }
+      }
+    } else {
+      const ok = await DataStore.addRoster(clean, item.steamId);
+      if (ok) added++;
+    }
+  }
+
+  if (added || updated) {
+    await loadAllData();
+    renderRosterModal();
+    toast(`Состав обновлён: добавлено ${added}, обновлено ${updated}`);
+  } else {
+    toast('Изменений нет');
+  }
+}
+
+async function syncLoadFromUrl(url, opts = {}) {
+  if (!url) return;
+  setSyncStatus('Загрузка данных из API…', false);
+  try {
+    const res = await fetch(url, { headers: { 'Accept': 'application/json, text/plain, */*' } });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const text = await res.text();
+    saveSyncCache(text);
+    $('#syncTextInput').value = '';
+    syncItems = syncParsePlainText(text);
+    if (!syncItems.length) {
+      setSyncStatus('Данные загружены, но подходящих администраторов (Intern–Administrator с real_name) не найдено.', true);
+      renderSyncPreview();
+      return;
+    }
+    setSyncStatus(`Найдено подходящих администраторов: <b>${syncItems.length}</b>.`, false);
+    renderSyncPreview();
+    if (opts.autoApply) {
+      await applySyncItems(syncItems);
+    }
+  } catch (e) {
+    setSyncStatus(`Не удалось загрузить по ссылке (${esc(e.message)}). Откройте API в новой вкладке, скопируйте JSON и вставьте в поле ниже.`, true);
+  }
+}
+
+/* ============================================================
+   СОБЫТИЯ
+   ============================================================ */
+document.addEventListener('DOMContentLoaded', () => {
+  const searchInput = $('#searchInput');
+  const clearSearch = $('#clearSearch');
+  searchInput.addEventListener('input', () => {
+    state.search = searchInput.value;
+    clearSearch.hidden = !state.search;
+    renderCatalog();
+  });
+  clearSearch.addEventListener('click', () => {
+    searchInput.value = '';
+    state.search = '';
+    clearSearch.hidden = true;
+    renderCatalog();
   });
 
   $('#catalogSortBar').addEventListener('click', e => {
-    const btn = e.target.closest('.sort-chip'); if (!btn) return;
+    const btn = e.target.closest('[data-catalog-sort]');
+    if (!btn) return;
     state.catalogSort = btn.dataset.catalogSort;
-    document.querySelectorAll('.sort-chip').forEach(b => b.classList.toggle('active', b.dataset.catalogSort === state.catalogSort));
+    $('#catalogSortBar').querySelectorAll('.sort-chip').forEach(b => b.classList.toggle('active', b === btn));
     renderCatalog();
   });
-  $('#searchInput').addEventListener('input', e => {
-    state.search = e.target.value;
-    $('#clearSearch').hidden = !state.search;
-    renderCatalog();
-  });
-  $('#clearSearch').addEventListener('click', () => {
-    $('#searchInput').value = ''; state.search = ''; $('#clearSearch').hidden = true;
-    $('#searchInput').focus(); renderCatalog();
-  });
+
   $('#grid').addEventListener('click', e => {
-    const card = e.target.closest('.card'); if (!card) return;
-    openProfile(card.dataset.steam);
+    const card = e.target.closest('.card');
+    if (card && card.dataset.steam) openProfile(card.dataset.steam);
   });
+
   $('#backBtn').addEventListener('click', closeProfile);
 
   $('#profile').addEventListener('click', e => {
-    const hist = e.target.closest('#historyToggle');
-    if (hist) { state.showFullHistory = !state.showFullHistory; renderProfile(state.steamId); return; }
-
-    const steamRow = e.target.closest('.steam-copy-row');
-    if (steamRow) { e.stopPropagation(); copySteamId(steamRow.dataset.steam, steamRow); return; }
-
-    const delBtn = e.target.closest('.report-delete');
-    if (delBtn) {
-      e.stopPropagation();
-      if (!hasValidAuth()) { updateAuthUI(); openLoginModal(() => {}); return; }
-      const id = delBtn.dataset.id;
-      if (!id) return;
-      openConfirmModal(
-        'Удалить отчёт?',
-        'Вы действительно хотите удалить этот отчёт? Действие нельзя отменить.',
-        'Удалить',
-        async () => {
-          const ok = await DataStore.deleteReport(id);
-          if (!ok) return;
-          await loadAllData();
-          toast('Отчёт удалён');
-        }
-      );
+    const copyRow = e.target.closest('.steam-copy-row');
+    if (copyRow) {
+      copySteamId(copyRow.dataset.steam, copyRow);
       return;
     }
     const sortBtn = e.target.closest('.sort-btn');
-    if (sortBtn) { state.sortOrder = sortBtn.dataset.sort; renderProfile(state.steamId); }
+    if (sortBtn) {
+      state.sortOrder = sortBtn.dataset.sort;
+      renderProfile(state.steamId);
+      return;
+    }
+    if (e.target.closest('#historyToggle')) {
+      state.showFullHistory = !state.showFullHistory;
+      renderProfile(state.steamId);
+      return;
+    }
+    const delBtn = e.target.closest('.report-delete');
+    if (delBtn) {
+      const id = delBtn.dataset.id;
+      openConfirmModal('Удалить отчёт?', 'Вы действительно хотите удалить этот отчёт?', 'Удалить', async () => {
+        const ok = await DataStore.deleteReport(id);
+        if (ok) {
+          await loadAllData();
+          toast('Отчёт удалён');
+        }
+        closeDeleteModal();
+      });
+    }
   });
 
-  $('#modalClose').addEventListener('click', () => closeModalById('#modalOverlay'));
-  $('#modalOverlay').addEventListener('click', e => { if (e.target === $('#modalOverlay')) closeModalById('#modalOverlay'); });
+  document.addEventListener('click', e => {
+    if (e.target.classList.contains('spoiler')) {
+      e.target.classList.toggle('revealed');
+      if (e.target.classList.contains('revealed')) {
+        e.target.style.background = 'transparent';
+        e.target.style.color = 'inherit';
+      } else {
+        e.target.style.background = 'rgba(34,211,238,.22)';
+        e.target.style.color = 'transparent';
+      }
+    }
+  });
 
-  function showParseError(html) { $('#parseError').innerHTML = html; $('#parseError').hidden = false; }
+  $('#authBtn').addEventListener('click', () => {
+    if (hasValidAuth()) {
+      revokeAuth();
+      updateAuthUI();
+      toast('Вы вышли из аккаунта');
+    } else {
+      openLoginModal();
+    }
+  });
+  $('#rosterBtn').addEventListener('click', openRosterModal);
+  $('#addBtn').addEventListener('click', () => {
+    if (!hasValidAuth()) { openLoginModal(); return; }
+    $('#reportText').value = '';
+    $('#parseResult').hidden = true;
+    $('#parseError').hidden = true;
+    $('#modalOverlay').hidden = false;
+  });
+  $('#helpBtn').addEventListener('click', () => { $('#helpModal').hidden = false; });
 
+  $('#modalClose').addEventListener('click', () => { $('#modalOverlay').hidden = true; });
+  $('#modalOverlay').addEventListener('click', e => {
+    if (e.target === $('#modalOverlay')) $('#modalOverlay').hidden = true;
+  });
+
+  let parsedReportData = null;
   $('#parseBtn').addEventListener('click', () => {
-    const text = $('#reportText').value.trim();
-    if (!text) { showParseError('Вставьте текст отчёта.'); return; }
+    const text = $('#reportText').value;
     const { data, errors } = parseDiscordReport(text);
+    $('#parseResult').hidden = false;
     $('#pf-nick').value = data.nick || '';
     $('#pf-steam').value = data.steamId || '';
     $('#pf-rank').value = data.rank || '';
-    $('#pf-date').value = data.date || '';
     $('#pf-from').value = data.timeFrom || '';
     $('#pf-to').value = data.timeTo || '';
+    $('#pf-date').value = data.date || '';
     $('#pf-viol').value = data.violations || '';
     $('#pf-susp').value = data.suspicious || '';
-    $('#parseResult').hidden = false;
-    $('#saveBtn').disabled = false;
-    if (errors.length) showParseError('⚠ ' + errors.map(m => '• ' + m).join('<br>• '));
-    else $('#parseError').hidden = true;
+    parsedReportData = data;
+
+    const errEl = $('#parseError');
+    if (errors.length) {
+      errEl.innerHTML = '<b>Ошибки:</b><br>' + errors.map(esc).join('<br>');
+      errEl.hidden = false;
+    } else {
+      errEl.hidden = true;
+    }
   });
 
-  $('#saveBtn').addEventListener('click', () => {
-    if (!hasValidAuth()) { updateAuthUI(); openLoginModal(() => {}); return; }
-    const violRaw = $('#pf-viol').value.trim();
-    const suspRaw = $('#pf-susp').value.trim();
+  $('#saveBtn').addEventListener('click', async () => {
     const data = {
       nick: $('#pf-nick').value.trim(),
       steamId: $('#pf-steam').value.trim(),
-      rank: $('#pf-rank').value.trim(),
-      date: $('#pf-date').value.trim(),
+      rank: normalizeRank($('#pf-rank').value),
+      date: $('#pf-date').value.trim() || todayISO(),
       timeFrom: $('#pf-from').value.trim(),
       timeTo: $('#pf-to').value.trim(),
-      violations: violRaw, suspicious: suspRaw
+      violations: $('#pf-viol').value.trim(),
+      suspicious: $('#pf-susp').value.trim()
     };
-    const errors = [];
-    if (!data.nick) errors.push('никнейм');
-    if (!data.steamId) errors.push('STEAMID');
-    else if (!/^STEAM_[0-5]:[01]:\d+$|^7656\d{13}$/i.test(data.steamId)) errors.push('формат STEAMID');
-    else if (!isInRoster(data.steamId)) errors.push('STEAMID не в составе');
-    const nr = normalizeRank(data.rank);
-    if (!nr) errors.push(`ранг (${VALID_RANKS.join(' / ')})`);
-    if (errors.length) { showParseError('⚠ Проверьте: <b>' + errors.join('</b>, <b>') + '</b>'); return; }
-    if (!hasContent(violRaw) && !hasContent(suspRaw)) {
-      showParseError('⚠ Заполните «Нарушения» или «Сомнительные действия».');
+
+    const errs = [];
+    if (!data.nick) errs.push('не указан никнейм');
+    if (!data.steamId) errs.push('не указан STEAMID');
+    if (!data.rank || !VALID_RANKS.includes(data.rank)) errs.push('некорректный ранг');
+
+    const errEl = $('#parseError');
+    if (errs.length) {
+      errEl.innerHTML = '<b>Ошибки:</b><br>' + errs.map(esc).join('<br>');
+      errEl.hidden = false;
       return;
     }
-    data.rank = nr;
-    data.violations = normalizeField(violRaw);
-    data.suspicious = normalizeField(suspRaw);
-    if (data.timeFrom && !data.timeTo) data.timeTo = addHour(data.timeFrom);
 
-    pendingSaveData = data;
-    const defDate = isValidDateISO(data.date) ? data.date : todayISO();
+    $('#dateInput').value = isValidDateISO(data.date) ? data.date : todayISO();
+    $('#modalOverlay').hidden = true;
     $('#dateModal').hidden = false;
-    $('#dateInput').value = defDate;
-    setTimeout(() => $('#dateInput').focus(), 60);
+    $('#dateConfirm').onclick = async () => {
+      const d = $('#dateInput').value;
+      data.date = isValidDateISO(d) ? d : todayISO();
+      $('#dateModal').hidden = true;
+      const ok = await DataStore.addReport(data);
+      if (ok) {
+        await loadAllData();
+        toast('Отчёт сохранён');
+      }
+    };
   });
 
-  $('#dateModalClose').addEventListener('click', () => { $('#dateModal').hidden = true; pendingSaveData = null; });
-  $('#dateCancel').addEventListener('click', () => { $('#dateModal').hidden = true; pendingSaveData = null; });
-  $('#dateModal').addEventListener('click', e => { if (e.target === $('#dateModal')) { $('#dateModal').hidden = true; pendingSaveData = null; } });
+  $('#dateModalClose').addEventListener('click', () => { $('#dateModal').hidden = true; });
+  $('#dateCancel').addEventListener('click', () => { $('#dateModal').hidden = true; });
 
-  $('#dateConfirm').addEventListener('click', async () => {
-    const chosen = $('#dateInput').value;
-    if (!isValidDateISO(chosen)) { $('#dateInput').focus(); return; }
-    if (!pendingSaveData) { $('#dateModal').hidden = true; return; }
-
-    const data = pendingSaveData;
-    data.date = chosen;
-
-    $('#dateConfirm').disabled = true;
-    const ok = await DataStore.addReport(data);
-    $('#dateConfirm').disabled = false;
-
-    if (!ok) return;
-
-    await loadAllData();
-
-    $('#dateModal').hidden = true;
-    closeModalById('#modalOverlay');
-    toast(`Отчёт добавлен — ${data.nick} (${data.rank})`);
-    pendingSaveData = null;
-  });
-
-  $('#helpModalClose').addEventListener('click', () => $('#helpModal').hidden = true);
-  $('#helpOk').addEventListener('click', () => $('#helpModal').hidden = true);
-  $('#helpModal').addEventListener('click', e => { if (e.target === $('#helpModal')) $('#helpModal').hidden = true; });
+  $('#helpModalClose').addEventListener('click', () => { $('#helpModal').hidden = true; });
+  $('#helpOk').addEventListener('click', () => { $('#helpModal').hidden = true; });
 
   $('#rosterModalClose').addEventListener('click', closeRosterModal);
   $('#rosterCancel').addEventListener('click', closeRosterModal);
-  $('#rosterModal').addEventListener('click', e => { if (e.target === $('#rosterModal')) closeRosterModal(); });
+
   $('#rosterSearchInput').addEventListener('input', renderRosterModal);
-  $('#rosterList').addEventListener('click', e => {
-    const btn = e.target.closest('.roster-remove'); if (!btn) return;
-    if (!hasValidAuth()) { updateAuthUI(); openLoginModal(openRosterModal); return; }
+
+  $('#rosterList').addEventListener('click', async e => {
+    const btn = e.target.closest('.roster-remove');
+    if (!btn) return;
     const id = btn.dataset.id;
-    const item = roster.find(r => String(r._id) === String(id));
-    if (!item) return;
-    openConfirmModal(
-      'Снять администратора?',
-      `Снять «${item.nick}» (${item.steamId})? Отчёты останутся в архиве, но перестанут отображаться в каталоге.`,
-      'Снять',
-      async () => {
-        const ok = await DataStore.removeRoster(id);
-        if (!ok) return;
+    openConfirmModal('Снять администратора?', 'Удалить эту запись из состава?', 'Удалить', async () => {
+      const ok = await DataStore.removeRoster(id);
+      if (ok) {
         await loadAllData();
         renderRosterModal();
-        toast('Администратор снят');
+        toast('Снят из состава');
       }
-    );
-  });
-  $('#rosterAddBtn').addEventListener('click', async () => {
-    if (!hasValidAuth()) { updateAuthUI(); openLoginModal(openRosterModal); return; }
-    const nick = $('#rosterNick').value.trim();
-    const steamId = $('#rosterSteam').value.trim();
-    const errors = [];
-    if (!nick) errors.push('ник');
-    if (!steamId) errors.push('STEAMID');
-    else if (!/^STEAM_[0-5]:[01]:\d+$|^7656\d{13}$/i.test(steamId)) errors.push('формат STEAMID');
-    else if (isInRoster(steamId)) errors.push('STEAMID уже есть');
-    if (errors.length) { $('#rosterError').textContent = '⚠ ' + errors.join(', '); $('#rosterError').hidden = false; return; }
-    $('#rosterError').hidden = true;
-    $('#rosterAddBtn').disabled = true;
-    const ok = await DataStore.addRoster(nick, steamId);
-    $('#rosterAddBtn').disabled = false;
-    if (!ok) return;
-    $('#rosterNick').value = ''; $('#rosterSteam').value = '';
-    await loadAllData();
-    renderRosterModal();
-    toast('Администратор добавлен');
+      closeDeleteModal();
+    });
   });
 
-  $('#loginConfirm').addEventListener('click', submitLogin);
-  $('#loginCancel').addEventListener('click', closeLoginModal);
+  $('#rosterAddBtn').addEventListener('click', async () => {
+    const nick = $('#rosterNick').value.trim();
+    const steamId = $('#rosterSteam').value.trim();
+    const errEl = $('#rosterError');
+    if (!nick || !steamId) {
+      errEl.textContent = 'Укажите ник и STEAMID';
+      errEl.hidden = false;
+      return;
+    }
+    if (!isValidNick(nick) || isBadNickValue(nick)) {
+      errEl.textContent = 'Некорректный ник';
+      errEl.hidden = false;
+      return;
+    }
+    const ok = await DataStore.addRoster(nick, steamId);
+    if (ok) {
+      $('#rosterNick').value = '';
+      $('#rosterSteam').value = '';
+      errEl.hidden = true;
+      await loadAllData();
+      renderRosterModal();
+      toast('Администратор добавлен');
+    }
+  });
+
+  $('#syncAutoToggle').addEventListener('change', e => {
+    setAutoSyncEnabled(e.target.checked);
+  });
+
+  $('#syncFetchBtn').addEventListener('click', () => {
+    const url = $('#syncUrlInput').value.trim();
+    if (!url) return;
+    syncLoadFromUrl(url, { autoApply: false });
+  });
+
+  $('#syncParseBtn').addEventListener('click', () => {
+    const raw = $('#syncTextInput').value.trim();
+    if (!raw) {
+      setSyncStatus('Вставьте JSON или таблицу в поле выше.', true);
+      return;
+    }
+    saveSyncCache(raw);
+    syncItems = syncParsePlainText(raw);
+    if (!syncItems.length) {
+      setSyncStatus('Подходящих администраторов (Intern–Administrator с real_name) не найдено.', true);
+      renderSyncPreview();
+      return;
+    }
+    setSyncStatus(`Найдено подходящих администраторов: <b>${syncItems.length}</b>.`, false);
+    renderSyncPreview();
+  });
+
+  $('#syncApplyBtn').addEventListener('click', async () => {
+    const checks = [...document.querySelectorAll('#syncPreview input[type="checkbox"]:checked')];
+    const selected = checks.map(ch => syncItems[Number(ch.dataset.syncIdx)]).filter(Boolean);
+    if (!selected.length) {
+      toast('Выберите хотя бы одного администратора', 'err');
+      return;
+    }
+    await applySyncItems(selected);
+    syncItems = syncItems.filter(it => !selected.some(s => s.steamId.toLowerCase() === it.steamId.toLowerCase()));
+    renderSyncPreview();
+  });
+
   $('#loginModalClose').addEventListener('click', closeLoginModal);
-  $('#loginModal').addEventListener('click', e => { if (e.target === $('#loginModal')) closeLoginModal(); });
-  $('#loginPass').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); submitLogin(); } });
-  $('#loginUser').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('#loginPass').focus(); } });
+  $('#loginCancel').addEventListener('click', closeLoginModal);
+  $('#loginConfirm').addEventListener('click', submitLogin);
+  $('#loginPass').addEventListener('keydown', e => { if (e.key === 'Enter') submitLogin(); });
+  $('#loginUser').addEventListener('keydown', e => { if (e.key === 'Enter') $('#loginPass').focus(); });
 
   $('#deleteModalClose').addEventListener('click', closeDeleteModal);
   $('#deleteCancel').addEventListener('click', closeDeleteModal);
-  $('#deleteModal').addEventListener('click', e => { if (e.target === $('#deleteModal')) closeDeleteModal(); });
   $('#deleteConfirm').addEventListener('click', () => {
-    if (!pendingConfirmAction) { closeDeleteModal(); return; }
-    const act = pendingConfirmAction;
-    pendingConfirmAction = null;
-    $('#deleteModal').hidden = true;
-    act();
+    if (typeof pendingConfirmAction === 'function') pendingConfirmAction();
+    else closeDeleteModal();
   });
 
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape') {
-      if (!$('#loginModal').hidden) closeLoginModal();
-      else if (!$('#deleteModal').hidden) closeDeleteModal();
-      else if (!$('#helpModal').hidden) $('#helpModal').hidden = true;
-      else if (!$('#rosterModal').hidden) closeRosterModal();
-      else if (!$('#dateModal').hidden) { $('#dateModal').hidden = true; pendingSaveData = null; }
-      else if (!$('#modalOverlay').hidden) closeModalById('#modalOverlay');
-      else if (state.steamId) closeProfile();
-    }
+    if (e.key !== 'Escape') return;
+    if (!$('#deleteModal').hidden) { closeDeleteModal(); return; }
+    if (!$('#loginModal').hidden) { closeLoginModal(); return; }
+    if (!$('#helpModal').hidden) { $('#helpModal').hidden = true; return; }
+    if (!$('#rosterModal').hidden) { closeRosterModal(); return; }
+    if (!$('#dateModal').hidden) { $('#dateModal').hidden = true; return; }
+    if (!$('#modalOverlay').hidden) { $('#modalOverlay').hidden = true; return; }
+    if (!$('#profileView').hidden) closeProfile();
   });
-}
 
-/* ============================================================
-   СТАРТ
-   ============================================================ */
-function startApp() {
-  try { bindAllHandlers(); } catch (e) { console.error('bindAllHandlers:', e); }
-  try { initModalScrollLock(); } catch (e) { console.error('initModalScrollLock:', e); }
-
-  try {
-    updateAuthUI();
-    document.querySelectorAll('.sort-chip').forEach(b => b.classList.toggle('active', b.dataset.catalogSort === state.catalogSort));
-    renderTopStats();
-    renderCatalog();
-  } catch (e) { console.error('initial ui:', e); }
-
-  initBackend().catch(e => {
-    console.error('initBackend:', e);
-    dataLoaded = true;
-    renderCatalog();
-  });
-}
-
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', startApp);
-} else {
-  startApp();
-}
+  updateAuthUI();
+  const defaultSort = $('#catalogSortBar').querySelector('[data-catalog-sort="date"]');
+  if (defaultSort) defaultSort.classList.add('active');
+  initBackend();
+});
 </script>
 </body>
 </html>
