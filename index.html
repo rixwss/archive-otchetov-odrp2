@@ -101,7 +101,8 @@
   #catalogView:not([hidden]), #profileView:not([hidden]){animation:viewIn .48s var(--ease) both}
   @keyframes viewIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
 
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:15px;padding-bottom:44px}
+  #catalogView{max-width:1080px;margin:0 auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:13px;padding-bottom:44px}
   .card{background:rgba(10,20,38,.9);border:1px solid var(--border);border-radius:var(--radius);padding:17px;cursor:pointer;transition:transform .35s var(--ease), border-color .35s, box-shadow .35s;box-shadow:0 10px 30px rgba(0,0,0,.22);min-width:0}
   .card:hover{transform:translateY(-4px);border-color:rgba(34,211,238,.42);box-shadow:0 22px 46px rgba(0,0,0,.48)}
   .card:active{transform:translateY(-1px)}
@@ -1217,7 +1218,7 @@ function renderCatalog() {
 
   gridEl.innerHTML = list.map(a => {
     const initials = (a.nick || a.steamId).slice(0, 2).toUpperCase();
-    const oldLine = a.prevNicks.length ? `<div class="card-old">Ранее: <b>${esc(a.prevNicks.join(', '))}</b></div>` : '';
+    const oldLine = '';
     const foot = a.count > 0
       ? `<span><b>${a.count}</b> ${plural(a.count, 'отчёт', 'отчёта', 'отчётов')}</span><span style="opacity:.45">·</span><span>последний ${shortDate(a.lastDate)}</span>`
       : `<span>нет отчётов</span>`;
@@ -1308,9 +1309,7 @@ function renderProfile(steamId) {
     ? `<button class="history-toggle" id="historyToggle">${state.showFullHistory ? 'Скрыть полную историю изменений' : 'Показать полную историю изменений'}</button>`
     : '';
 
-  const historyBlockHtml = historyOrdered.length
-    ? `<div class="history-block"><h3 class="section-title">История изменений</h3><div class="timeline">${historyHtml}</div>${historyToggleHtml}</div>`
-    : '';
+  const historyBlockHtml = '';
 
   const flags = new Map();
   admin.reports.forEach((r, i) => {
@@ -1325,7 +1324,7 @@ function renderProfile(steamId) {
 
   const reportsHtml = sortedReports.map(r => {
     const f = flags.get(r);
-    const changedTags = f.rankChanged ? '<span class="changed-tag">смена ранга</span>' : '';
+    const changedTags = '';
     const timeStr = (r.timeFrom || r.timeTo) ? `${r.timeFrom || '?'}${r.timeTo ? '–' + r.timeTo : ''}` : '—';
     const viol = displayField(r.violations);
     const susp = displayField(r.suspicious);
