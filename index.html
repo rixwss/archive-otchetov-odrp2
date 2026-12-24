@@ -477,14 +477,10 @@
 
 <script>
 /* ============================================================
-   КОНФИГ (необязательно)
-   Заполни, если хочешь общую базу для всех:
-   const SUPABASE_URL = 'https://xxxxx.supabase.co';
-   const SUPABASE_ANON_KEY = 'eyJhbGciOi...';
-   Пока пусто — работает в локальном режиме (данные в этом браузере).
+   SUPABASE НАСТРОЕН
    ============================================================ */
-const SUPABASE_URL = '';
-const SUPABASE_ANON_KEY = '';
+const SUPABASE_URL = 'https://yjolkkfoodhmpvrsgcvn.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_9khEbqbvuxmRnEvHdTqRVA_hS3QI5al';
 
 const VALID_RANKS = ['Intern', 'Moderator', 'Operator', 'Administrator'];
 const RANK_WEIGHT = { 'Intern': 0, 'Moderator': 1, 'Operator': 2, 'Administrator': 3 };
@@ -572,136 +568,78 @@ function plural(n, one, few, many) {
 }
 
 /* ============================================================
-   ХРАНИЛИЩЕ
+   ХРАНИЛИЩЕ (Supabase)
    ============================================================ */
 const DataStore = {
-  mode: 'local',
+  mode: 'cloud',
   supabase: null,
   reports: [],
   roster: [],
 
-  loadLocal() {
-    try {
-      const raw = localStorage.getItem(LS_DATA_KEY);
-      if (!raw) return { reports: [], roster: [] };
-      const p = JSON.parse(raw);
-      return {
-        reports: Array.isArray(p.reports) ? p.reports : [],
-        roster: Array.isArray(p.roster) ? p.roster : []
-      };
-    } catch { return { reports: [], roster: [] }; }
-  },
-
-  saveLocal() {
-    try {
-      localStorage.setItem(LS_DATA_KEY, JSON.stringify({
-        reports: this.reports,
-        roster: this.roster
-      }));
-    } catch (e) { console.error('saveLocal:', e); }
-  },
-
   async load() {
-    if (this.mode === 'cloud' && this.supabase) {
-      const [r1, r2] = await Promise.all([
-        this.supabase.from('reports').select('*').order('id', { ascending: true }),
-        this.supabase.from('roster').select('*').order('id', { ascending: true })
-      ]);
-      if (r1.error) { console.error('load reports:', r1.error); toast('Ошибка загрузки отчётов', 'err'); }
-      if (r2.error) { console.error('load roster:', r2.error); toast('Ошибка загрузки состава', 'err'); }
+    if (!this.supabase) return;
+    const [r1, r2] = await Promise.all([
+      this.supabase.from('reports').select('*').order('id', { ascending: true }),
+      this.supabase.from('roster').select('*').order('id', { ascending: true })
+    ]);
+    if (r1.error) { console.error('load reports:', r1.error); toast('Ошибка загрузки отчётов: ' + r1.error.message, 'err'); }
+    if (r2.error) { console.error('load roster:', r2.error); toast('Ошибка загрузки состава: ' + r2.error.message, 'err'); }
 
-      this.reports = (r1.data || []).map(r => ({
-        _id: String(r.id),
-        nick: r.nick,
-        steamId: r.steam_id,
-        rank: r.rank,
-        date: r.date,
-        timeFrom: r.time_from || '',
-        timeTo: r.time_to || '',
-        violations: r.violations || '',
-        suspicious: r.suspicious || ''
-      }));
-      this.roster = (r2.data || []).map(r => ({
-        _id: String(r.id),
-        nick: r.nick,
-        steamId: r.steam_id
-      }));
-    } else {
-      const d = this.loadLocal();
-      this.reports = d.reports;
-      this.roster = d.roster;
-    }
+    this.reports = (r1.data || []).map(r => ({
+      _id: String(r.id),
+      nick: r.nick,
+      steamId: r.steam_id,
+      rank: r.rank,
+      date: r.date,
+      timeFrom: r.time_from || '',
+      timeTo: r.time_to || '',
+      violations: r.violations || '',
+      suspicious: r.suspicious || ''
+    }));
+    this.roster = (r2.data || []).map(r => ({
+      _id: String(r.id),
+      nick: r.nick,
+      steamId: r.steam_id
+    }));
     REPORTS = this.reports;
     roster = this.roster;
   },
 
   async addReport(data) {
-    if (this.mode === 'cloud' && this.supabase) {
-      const { error } = await this.supabase.from('reports').insert({
-        nick: data.nick, steam_id: data.steamId, rank: data.rank, date: data.date,
-        time_from: data.timeFrom || null, time_to: data.timeTo || null,
-        violations: data.violations || null, suspicious: data.suspicious || null
-      });
-      if (error) { console.error('addReport:', error); toast('Ошибка: ' + error.message, 'err'); return false; }
-      return true;
-    }
-    const id = 'local_' + Date.now() + '_' + Math.random().toString(36).slice(2);
-    this.reports.push({
-      _id: id,
-      nick: data.nick,
-      steamId: data.steamId,
-      rank: data.rank,
-      date: data.date,
-      timeFrom: data.timeFrom || '',
-      timeTo: data.timeTo || '',
-      violations: data.violations || '',
-      suspicious: data.suspicious || ''
+    if (!this.supabase) { toast('Нет подключения к базе', 'err'); return false; }
+    const { error } = await this.supabase.from('reports').insert({
+      nick: data.nick, steam_id: data.steamId, rank: data.rank, date: data.date,
+      time_from: data.timeFrom || null, time_to: data.timeTo || null,
+      violations: data.violations || null, suspicious: data.suspicious || null
     });
-    this.saveLocal();
+    if (error) { console.error('addReport:', error); toast('Ошибка: ' + error.message, 'err'); return false; }
     return true;
   },
 
   async deleteReport(id) {
-    if (this.mode === 'cloud' && this.supabase) {
-      const { error } = await this.supabase.from('reports').delete().eq('id', Number(id));
-      if (error) { console.error('deleteReport:', error); toast('Ошибка: ' + error.message, 'err'); return false; }
-      return true;
-    }
-    const idx = this.reports.findIndex(r => String(r._id) === String(id));
-    if (idx >= 0) { this.reports.splice(idx, 1); this.saveLocal(); return true; }
-    return false;
+    if (!this.supabase) return false;
+    const { error } = await this.supabase.from('reports').delete().eq('id', Number(id));
+    if (error) { console.error('deleteReport:', error); toast('Ошибка: ' + error.message, 'err'); return false; }
+    return true;
   },
 
   async addRoster(nick, steamId) {
-    if (this.mode === 'cloud' && this.supabase) {
-      const { error } = await this.supabase.from('roster').insert({ nick, steam_id: steamId });
-      if (error) { console.error('addRoster:', error); toast('Ошибка: ' + error.message, 'err'); return false; }
-      return true;
-    }
-    const id = 'local_' + Date.now() + '_' + Math.random().toString(36).slice(2);
-    this.roster.push({ _id: id, nick, steamId });
-    this.saveLocal();
+    if (!this.supabase) { toast('Нет подключения к базе', 'err'); return false; }
+    const { error } = await this.supabase.from('roster').insert({ nick, steam_id: steamId });
+    if (error) { console.error('addRoster:', error); toast('Ошибка: ' + error.message, 'err'); return false; }
     return true;
   },
 
   async removeRoster(id) {
-    if (this.mode === 'cloud' && this.supabase) {
-      const { error } = await this.supabase.from('roster').delete().eq('id', Number(id));
-      if (error) { console.error('removeRoster:', error); toast('Ошибка: ' + error.message, 'err'); return false; }
-      return true;
-    }
-    const idx = this.roster.findIndex(r => String(r._id) === String(id));
-    if (idx >= 0) { this.roster.splice(idx, 1); this.saveLocal(); return true; }
-    return false;
+    if (!this.supabase) return false;
+    const { error } = await this.supabase.from('roster').delete().eq('id', Number(id));
+    if (error) { console.error('removeRoster:', error); toast('Ошибка: ' + error.message, 'err'); return false; }
+    return true;
   },
 
   async syncRosterNick(rosterId, newNick) {
-    if (this.mode === 'cloud' && this.supabase) {
-      await this.supabase.from('roster').update({ nick: newNick }).eq('id', Number(rosterId));
-    } else {
-      const r = this.roster.find(x => String(x._id) === String(rosterId));
-      if (r) { r.nick = newNick; this.saveLocal(); }
-    }
+    if (!this.supabase) return;
+    await this.supabase.from('roster').update({ nick: newNick }).eq('id', Number(rosterId));
   }
 };
 
@@ -1234,10 +1172,10 @@ async function loadAllData() {
 }
 
 /* ============================================================
-   SUBSCRIBE (только облако)
+   SUBSCRIBE
    ============================================================ */
 function subscribeToChanges() {
-  if (DataStore.mode !== 'cloud' || !DataStore.supabase) return;
+  if (!DataStore.supabase) return;
   DataStore.supabase.channel('reports-ch')
     .on('postgres_changes', { event: '*', schema: 'public', table: 'reports' }, () => loadAllData())
     .subscribe();
@@ -1247,31 +1185,39 @@ function subscribeToChanges() {
 }
 
 /* ============================================================
-   ИНИЦИАЛИЗАЦИЯ БЭКЕНДА
+   ИНИЦИАЛИЗАЦИЯ БЭКЕНДА (с резервным CDN)
    ============================================================ */
 function loadSupabaseSDK() {
+  if (window.supabase) return Promise.resolve();
   return new Promise((resolve, reject) => {
-    if (window.supabase) return resolve();
-    const s = document.createElement('script');
-    s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
-    s.onload = resolve;
-    s.onerror = () => reject(new Error('CDN failed'));
-    document.head.appendChild(s);
+    const urls = [
+      'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',
+      'https://unpkg.com/@supabase/supabase-js@2'
+    ];
+    let i = 0;
+    function tryNext() {
+      if (i >= urls.length) return reject(new Error('CDN failed'));
+      const s = document.createElement('script');
+      s.src = urls[i++];
+      s.onload = () => resolve();
+      s.onerror = () => tryNext();
+      document.head.appendChild(s);
+    }
+    tryNext();
   });
 }
 
 async function initBackend() {
-  if (SUPABASE_URL && SUPABASE_ANON_KEY) {
-    try {
-      await loadSupabaseSDK();
-      DataStore.supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-      DataStore.mode = 'cloud';
-    } catch (e) {
-      console.warn('Supabase недоступен, работаем локально:', e);
-      DataStore.mode = 'local';
-    }
-  } else {
-    DataStore.mode = 'local';
+  try {
+    await loadSupabaseSDK();
+    DataStore.supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    DataStore.mode = 'cloud';
+  } catch (e) {
+    console.error('Supabase SDK failed to load:', e);
+    toast('Не удалось загрузить библиотеку базы данных', 'err');
+    dataLoaded = true;
+    renderCatalog();
+    return;
   }
   await loadAllData();
   subscribeToChanges();
@@ -1310,7 +1256,6 @@ function closeRosterModal() { $('#rosterModal').hidden = true; $('#rosterError')
 function bindAllHandlers() {
   let pendingSaveData = null;
 
-  // TOPBAR
   $('#rosterBtn').addEventListener('click', openRosterModal);
   $('#helpBtn').addEventListener('click', () => $('#helpModal').hidden = false);
   $('#authBtn').addEventListener('click', () => {
@@ -1341,7 +1286,6 @@ function bindAllHandlers() {
     setTimeout(() => $('#reportText').focus(), 60);
   });
 
-  // CATALOG
   $('#catalogSortBar').addEventListener('click', e => {
     const btn = e.target.closest('.sort-chip'); if (!btn) return;
     state.catalogSort = btn.dataset.catalogSort;
@@ -1363,7 +1307,6 @@ function bindAllHandlers() {
   });
   $('#backBtn').addEventListener('click', closeProfile);
 
-  // PROFILE
   $('#profile').addEventListener('click', e => {
     const hist = e.target.closest('#historyToggle');
     if (hist) { state.showFullHistory = !state.showFullHistory; renderProfile(state.steamId); return; }
@@ -1394,7 +1337,6 @@ function bindAllHandlers() {
     if (sortBtn) { state.sortOrder = sortBtn.dataset.sort; renderProfile(state.steamId); }
   });
 
-  // ADD REPORT MODAL
   $('#modalClose').addEventListener('click', () => closeModalById('#modalOverlay'));
   $('#modalOverlay').addEventListener('click', e => { if (e.target === $('#modalOverlay')) closeModalById('#modalOverlay'); });
 
@@ -1455,7 +1397,6 @@ function bindAllHandlers() {
     setTimeout(() => $('#dateInput').focus(), 60);
   });
 
-  // DATE MODAL
   $('#dateModalClose').addEventListener('click', () => { $('#dateModal').hidden = true; pendingSaveData = null; });
   $('#dateCancel').addEventListener('click', () => { $('#dateModal').hidden = true; pendingSaveData = null; });
   $('#dateModal').addEventListener('click', e => { if (e.target === $('#dateModal')) { $('#dateModal').hidden = true; pendingSaveData = null; } });
@@ -1482,12 +1423,10 @@ function bindAllHandlers() {
     pendingSaveData = null;
   });
 
-  // HELP MODAL
   $('#helpModalClose').addEventListener('click', () => $('#helpModal').hidden = true);
   $('#helpOk').addEventListener('click', () => $('#helpModal').hidden = true);
   $('#helpModal').addEventListener('click', e => { if (e.target === $('#helpModal')) $('#helpModal').hidden = true; });
 
-  // ROSTER MODAL
   $('#rosterModalClose').addEventListener('click', closeRosterModal);
   $('#rosterCancel').addEventListener('click', closeRosterModal);
   $('#rosterModal').addEventListener('click', e => { if (e.target === $('#rosterModal')) closeRosterModal(); });
@@ -1531,7 +1470,6 @@ function bindAllHandlers() {
     toast('Администратор добавлен');
   });
 
-  // LOGIN MODAL
   $('#loginConfirm').addEventListener('click', submitLogin);
   $('#loginCancel').addEventListener('click', closeLoginModal);
   $('#loginModalClose').addEventListener('click', closeLoginModal);
@@ -1539,7 +1477,6 @@ function bindAllHandlers() {
   $('#loginPass').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); submitLogin(); } });
   $('#loginUser').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('#loginPass').focus(); } });
 
-  // DELETE CONFIRM MODAL
   $('#deleteModalClose').addEventListener('click', closeDeleteModal);
   $('#deleteCancel').addEventListener('click', closeDeleteModal);
   $('#deleteModal').addEventListener('click', e => { if (e.target === $('#deleteModal')) closeDeleteModal(); });
@@ -1551,7 +1488,6 @@ function bindAllHandlers() {
     act();
   });
 
-  // ESC
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
       if (!$('#loginModal').hidden) closeLoginModal();
