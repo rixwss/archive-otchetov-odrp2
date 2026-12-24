@@ -475,9 +475,8 @@
       </div>
       <div class="catalog-sort-bar" id="catalogSortBar">
         <span class="sort-label">Сортировка:</span>
-        <button class="sort-chip" data-catalog-sort="rank">По рангу</button>
-        <button class="sort-chip" data-catalog-sort="nick">По нику</button>
         <button class="sort-chip" data-catalog-sort="date">По дате отчёта</button>
+        <button class="sort-chip" data-catalog-sort="nick">По нику</button>
         <button class="sort-chip" data-catalog-sort="noreports">Без отчётов</button>
       </div>
     </div>
@@ -660,7 +659,6 @@ const SUPABASE_URL = 'https://yjolkkfoodhmpvrsgcvn.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_9khEbqbvuxmRnEvHdTqRVA_hS3QI5al';
 
 const VALID_RANKS = ['Intern', 'Moderator', 'Operator', 'Administrator'];
-const RANK_WEIGHT = { 'Intern': 0, 'Moderator': 1, 'Operator': 2, 'Administrator': 3 };
 const LS_DATA_KEY = 'reportsArchiveData_v1';
 
 let REPORTS = [];
@@ -876,7 +874,7 @@ function getActiveAdmins() { return admins.filter(a => isInRoster(a.steamId)); }
 /* ============================================================
    СОСТОЯНИЕ
    ============================================================ */
-const state = { search: '', steamId: null, catalogSort: 'rank', sortOrder: 'desc', showFullHistory: false };
+const state = { search: '', steamId: null, catalogSort: 'date', sortOrder: 'desc', showFullHistory: false };
 
 /* ============================================================
    АВТОРИЗАЦИЯ
@@ -929,14 +927,10 @@ function sortCatalog(list) {
   const arr = [...list];
   if (state.catalogSort === 'nick') {
     arr.sort((a, b) => a.nick.localeCompare(b.nick, 'ru', { sensitivity: 'base' }));
-  } else if (state.catalogSort === 'date') {
-    arr.sort((a, b) => reportSortKey(b).localeCompare(reportSortKey(a)));
   } else {
     arr.sort((a, b) => {
-      const wa = a.count ? (RANK_WEIGHT[a.rank] ?? 0) : -1;
-      const wb = b.count ? (RANK_WEIGHT[b.rank] ?? 0) : -1;
-      const d = wb - wa;
-      return d !== 0 ? d : reportSortKey(b).localeCompare(reportSortKey(a));
+      const d = reportSortKey(b).localeCompare(reportSortKey(a));
+      return d !== 0 ? d : a.nick.localeCompare(b.nick, 'ru', { sensitivity: 'base' });
     });
   }
   return arr;
